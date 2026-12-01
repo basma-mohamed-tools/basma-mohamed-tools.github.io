@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Small Business CRM | إدارة العملاء</title>
+<style>*{box-sizing:border-box}
+:root{--ac:#1f6feb;--bd:#dde1e6;--mut:#667}
+body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;background:#f1f3f6;color:#1b1f24;font-size:15px}
+header{background:#fff;border-bottom:1px solid var(--bd);padding:10px 16px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;position:sticky;top:0;z-index:5}
+header h1{font-size:18px;margin:0;flex:1;min-width:140px}
+.btn{font:inherit;border:1px solid #c5ccd4;background:#fff;border-radius:8px;padding:7px 12px;cursor:pointer;color:inherit}
+.btn.primary{background:var(--ac);border-color:var(--ac);color:#fff}
+.btn.danger{color:#b42318;border-color:#e4b1ac}
+.btn.s{padding:3px 8px;font-size:13px}
+.btn:disabled{opacity:.45}
+nav.tabs{display:flex;gap:6px;overflow-x:auto;padding:10px 16px 0;max-width:1200px;margin:auto}
+nav.tabs button{font:inherit;border:0;background:#e3e7ec;padding:8px 14px;border-radius:8px 8px 0 0;cursor:pointer;white-space:nowrap}
+nav.tabs button.on{background:#fff;font-weight:600;box-shadow:0 -2px 0 var(--ac) inset}
+main{max-width:1200px;margin:auto;padding:0 16px 40px}
+.panel{background:#fff;border:1px solid var(--bd);border-radius:0 12px 12px 12px;padding:14px;min-height:300px}
+.card{background:#fff;border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:12px}
+.grid{display:grid;gap:12px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.stat{background:#f6f8fa;border:1px solid var(--bd);border-radius:10px;padding:10px 12px}
+.stat .l{font-size:12px;color:var(--mut)}.stat .v{font-size:20px;font-weight:700;margin-top:2px}
+.pos{color:#117a3d}.neg{color:#b42318}.warn{color:#b26a00}
+label{display:block;font-size:12px;color:#555;margin:8px 0 3px}
+input,select,textarea{font:inherit;width:100%;padding:7px 8px;border:1px solid #c5ccd4;border-radius:8px;background:#fff;color:inherit}
+input[type=checkbox],input[type=radio]{width:auto}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}
+.row>*{flex:1;min-width:110px}
+.row>.btn{flex:0 0 auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:7px 8px;border-bottom:1px solid #edf0f3;text-align:start;vertical-align:top}
+th{font-size:12px;color:var(--mut);font-weight:600}
+.tw{overflow-x:auto}
+h2{font-size:16px;margin:0 0 10px}h3{font-size:14px;margin:14px 0 8px}
+.bar{height:10px;background:#e8ebef;border-radius:6px;overflow:hidden}.bar>i{display:block;height:100%;background:var(--ac)}
+.bar.over>i{background:#d92d20}.bar.near>i{background:#f79009}
+.muted{color:var(--mut);font-size:13px}
+.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:8px 14px;border-radius:8px;opacity:0;transition:.3s;pointer-events:none;z-index:50}
+.toast.on{opacity:1}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;background:#e8f0fe;color:#1a56c4}
+dialog{border:1px solid var(--bd);border-radius:12px;max-width:520px;width:92%;padding:16px}
+dialog::backdrop{background:rgba(0,0,0,.4)}
+@media print{header,nav.tabs,.noprint{display:none!important}body{background:#fff}.panel{border:0}}
+</style></head><body>
+<header><h1 id="ttl"></h1><span id="hdr"></span><button class="btn" id="langb"></button></header>
+<nav class="tabs" id="tabs"></nav><main><div class="panel" id="view"></div></main>
+<script>
+const APP="crm";
+const DICT={en:{title:"Small Business CRM",dash:"Dashboard",cust:"Customers",fu:"Follow-ups",orders:"Orders",data:"Data & security",stages:["Lead","Contacted","Proposal","Won","Lost"],newC:"New customer",name:"Name",phone:"Phone",email:"Email",company:"Company",stage:"Sales stage",src:"Source",save:"Save",cancel:"Cancel",del:"Delete",edit:"Edit",confirm:"Delete?",search:"Search name, phone, email...",allS:"All stages",custs:"Customers",revenue:"Revenue (paid)",pending:"Pending payments",dueNow:"Follow-ups due",pipeline:"Sales pipeline",notes:"Notes",addNote:"Add note",orderAdd:"Add order",item:"Item / service",amount:"Amount",date:"Date",status:"Status",paid:"Paid",unpaid:"Pending",followAdd:"Add follow-up",what:"What to do",done:"Done",overdue:"Overdue",today:"Today",none:"Nothing yet",exportCsv:"Export customers (CSV)",exportOrders:"Export orders (CSV)",backup:"Backup (JSON)",restore:"Restore backup",imported:"Imported",badfile:"Could not read the file",importCsv:"Import customers (CSV)",csvHint:"Customer CSV columns: name, phone, email, company, stage",pin:"PIN lock (optional)",setpin:"Set PIN",clearpin:"Remove PIN",pinprompt:"Enter PIN",wrongpin:"Wrong PIN",pinset:"PIN set",pinhint:"A PIN hides the app on this device. Data is stored only in this browser, nothing is sent anywhere. It is not encrypted, so keep backups somewhere safe and private.",currency:"Currency",total:"Total spent",open:"Open",customer:"Customer",upcoming:"Upcoming",close:"Close",lastC:"Last contact",orderN:"orders",noteHint:"Write a note...",fuLeft:"Next follow-up"},
+ar:{title:"إدارة العملاء",dash:"الرئيسية",cust:"العملاء",fu:"المتابعات",orders:"الطلبات",data:"البيانات والحماية",stages:["عميل محتمل","تم التواصل","عرض سعر","تم البيع","خسارة"],newC:"عميل جديد",name:"الاسم",phone:"الهاتف",email:"البريد",company:"الشركة",stage:"مرحلة البيع",src:"المصدر",save:"حفظ",cancel:"إلغاء",del:"حذف",edit:"تعديل",confirm:"حذف؟",search:"ابحثي بالاسم أو الهاتف أو البريد...",allS:"كل المراحل",custs:"العملاء",revenue:"الإيرادات (المدفوعة)",pending:"مدفوعات معلقة",dueNow:"متابعات مستحقة",pipeline:"مراحل البيع",notes:"الملاحظات",addNote:"إضافة ملاحظة",orderAdd:"إضافة طلب",item:"المنتج / الخدمة",amount:"المبلغ",date:"التاريخ",status:"الحالة",paid:"مدفوع",unpaid:"معلق",followAdd:"إضافة متابعة",what:"المطلوب",done:"تمت",overdue:"متأخرة",today:"اليوم",none:"لا يوجد شيء بعد",exportCsv:"تصدير العملاء (CSV)",exportOrders:"تصدير الطلبات (CSV)",backup:"نسخة احتياطية (JSON)",restore:"استرجاع نسخة",imported:"تم الاستيراد",badfile:"تعذر قراءة الملف",importCsv:"استيراد عملاء (CSV)",csvHint:"أعمدة CSV للعملاء: الاسم، الهاتف، البريد، الشركة، المرحلة",pin:"قفل برقم سري (اختياري)",setpin:"تعيين رقم سري",clearpin:"إزالة الرقم السري",pinprompt:"اكتبي الرقم السري",wrongpin:"رقم خطأ",pinset:"تم تعيين الرقم",pinhint:"الرقم السري يخفي التطبيق على هذا الجهاز. البيانات محفوظة في هذا المتصفح فقط ولا تُرسل لأي مكان. غير مشفرة، فاحتفظي بنسخ احتياطية في مكان آمن وخاص.",currency:"العملة",total:"إجمالي المشتريات",open:"فتح",customer:"العميل",upcoming:"القادمة",close:"إغلاق",lastC:"آخر تواصل",orderN:"طلبات",noteHint:"اكتبي ملاحظة...",fuLeft:"المتابعة القادمة"}};
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const num=v=>{v=parseFloat(String(v).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(",","."));return isFinite(v)?v:0};
+let ui=(()=>{try{return localStorage.getItem(APP+".ui")||"en"}catch(e){return"en"}})();
+let DB;
+function loadDB(def){try{DB=Object.assign({},def,JSON.parse(localStorage.getItem(APP+".db")||"{}"))}catch(e){DB=JSON.parse(JSON.stringify(def))}}
+function saveDB(){try{localStorage.setItem(APP+".db",JSON.stringify(DB))}catch(e){toast("Storage full / blocked")}}
+function t(k){return(DICT[ui]&&DICT[ui][k])??DICT.en[k]??k}
+function toast(m){let e=$("toast");if(!e){e=document.createElement("div");e.id="toast";e.className="toast";document.body.appendChild(e)}e.textContent=m;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),2500)}
+function dlBlob(blob,name){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove()}
+function csvCell(v){v=String(v??"");return/[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
+function toCSV(rows){return"\ufeff"+rows.map(r=>r.map(csvCell).join(",")).join("\r\n")}
+function parseCSV(text){text=text.replace(/^\ufeff/,"");const rows=[];let row=[],cell="",q=false;
+ const sep=(text.split("\n")[0].match(/;/g)||[]).length>(text.split("\n")[0].match(/,/g)||[]).length?";":",";
+ for(let i=0;i<text.length;i++){const c=text[i];
+  if(q){if(c=='"'){if(text[i+1]=='"'){cell+='"';i++}else q=false}else cell+=c}
+  else if(c=='"')q=true;else if(c===sep){row.push(cell);cell=""}
+  else if(c=="\n"||c=="\r"){if(c=="\r"&&text[i+1]=="\n")i++;row.push(cell);if(row.some(x=>x!==""))rows.push(row);row=[];cell=""}
+  else cell+=c}
+ if(cell!==""||row.length){row.push(cell);if(row.some(x=>x!==""))rows.push(row)}return rows}
+function pickFile(accept,cb){const i=document.createElement("input");i.type="file";i.accept=accept;i.onchange=()=>{const f=i.files[0];if(!f)return;const r=new FileReader();r.onload=()=>cb(r.result,f);r.readAsText(f)};i.click()}
+function exportJSON(name){dlBlob(new Blob([JSON.stringify(DB,null,1)],{type:"application/json"}),name)}
+function importJSON(){pickFile(".json",txt=>{try{const o=JSON.parse(txt);if(typeof o!=="object"||!o)throw 0;DB=Object.assign({},DB,o);saveDB();render();toast(t("imported"))}catch(e){toast(t("badfile"))}})}
+function setUI(l){ui=l;try{localStorage.setItem(APP+".ui",ui)}catch(e){}document.documentElement.lang=ui;document.documentElement.dir=ui==="ar"?"rtl":"ltr";render()}
+function money(v,cur){const c=cur||(DB&&DB.currency)||"";return(Math.round(v*100)/100).toLocaleString("en-US",{minimumFractionDigits:0,maximumFractionDigits:2})+(c?" "+c:"")}
+const COLORS=["#1f6feb","#d92d20","#12b76a","#f79009","#7a5af8","#06aed4","#e31b54","#667085","#ee46bc","#4ca30d"];
+function pie(canvas,items){const c=canvas,g=c.getContext("2d"),W=c.width=c.clientWidth*2||600,H=c.height=320;g.clearRect(0,0,W,H);const tot=items.reduce((a,b)=>a+b.v,0);
+ if(!tot){g.fillStyle="#999";g.font="26px sans-serif";g.textAlign="center";g.fillText("—",W/2,H/2);return}
+ let a=-Math.PI/2;const r=Math.min(H/2-10,W/4);const cx=r+10,cy=H/2;
+ items.forEach((it,i)=>{const d=it.v/tot*Math.PI*2;g.beginPath();g.moveTo(cx,cy);g.arc(cx,cy,r,a,a+d);g.fillStyle=COLORS[i%COLORS.length];g.fill();a+=d});
+ g.font="24px sans-serif";g.textAlign="left";items.slice(0,9).forEach((it,i)=>{const y=30+i*32;g.fillStyle=COLORS[i%COLORS.length];g.fillRect(cx*2+20,y-16,20,20);g.fillStyle="#222";g.fillText(it.l.slice(0,16)+" "+Math.round(it.v/tot*100)+"%",cx*2+50,y)})}
+function bars(canvas,labels,series){const c=canvas,g=c.getContext("2d"),W=c.width=c.clientWidth*2||600,H=c.height=320;g.clearRect(0,0,W,H);
+ const mx=Math.max(1,...series.flatMap(s=>s.d));const n=labels.length,gw=(W-60)/n;
+ g.font="22px sans-serif";g.textAlign="center";
+ labels.forEach((l,i)=>{g.fillStyle="#555";g.fillText(l,60+gw*i+gw/2,H-6);series.forEach((s,k)=>{const bw=gw/(series.length+1),h=(H-50)*s.d[i]/mx;g.fillStyle=s.c;g.fillRect(60+gw*i+bw/2+k*bw,H-30-h,bw*.9,h)})});
+ g.fillStyle="#888";g.textAlign="right";g.fillText(Math.round(mx),52,26)}
+
+
+loadDB({cur:"EGP",custs:[],orders:[],fus:[],pin:""});
+let tab="dash",q="",sf="all",openC=null,editC=null,unlocked=!DB.pin;
+const TABS=["dash","cust","fu","orders","data"];
+const SC=["#667085","#1f6feb","#f79009","#12b76a","#d92d20"];
+const M=v=>money(v,DB.cur);
+async function sha(s){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("crm|"+s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+const cust=id=>DB.custs.find(c=>c.id===id);
+const cn=id=>(cust(id)||{n:"?"}).n;
+const spent=id=>DB.orders.filter(o=>o.c===id&&o.st==="paid").reduce((a,o)=>a+o.a,0);
+function render(){
+ $("ttl").textContent=t("title");$("langb").textContent=ui==="ar"?"English":"العربية";$("langb").onclick=()=>setUI(ui==="ar"?"en":"ar");
+ if(!unlocked){$("tabs").innerHTML="";$("view").innerHTML=`<h2>${t("pinprompt")}</h2><div class="row"><input type="password" id="pinin" inputmode="numeric"><button class="btn primary" id="pinok">OK</button></div><div class="muted" id="pinmsg"></div>`;$("pinok").onclick=async()=>{if(await sha($("pinin").value)===DB.pin){unlocked=true;render()}else $("pinmsg").textContent=t("wrongpin")};return}
+ $("tabs").innerHTML=TABS.map(k=>`<button class="${k===tab?"on":""}" data-t="${k}">${t(k)}</button>`).join("");
+ $("tabs").onclick=e=>{const b=e.target.closest("[data-t]");if(b){tab=b.dataset.t;render()}};
+ $("view").innerHTML=({dash,cust:custV,fu:fuV,orders:ordV,data:dataV}[tab])();if(after[tab])after[tab]();if(openC)showC();else if(editC)showEdit()}
+const after={};
+function dash(){const dueN=DB.fus.filter(f=>!f.d&&f.dt<=today()).length;const rev=DB.orders.filter(o=>o.st==="paid").reduce((a,o)=>a+o.a,0),pen=DB.orders.filter(o=>o.st!=="paid").reduce((a,o)=>a+o.a,0);
+ const cnt=t("stages").map((s,i)=>DB.custs.filter(c=>c.s===i).length),mx=Math.max(1,...cnt);
+ return`<div class="grid g4"><div class="stat"><div class="l">${t("custs")}</div><div class="v">${DB.custs.length}</div></div><div class="stat"><div class="l">${t("revenue")}</div><div class="v pos">${M(rev)}</div></div><div class="stat"><div class="l">${t("pending")}</div><div class="v warn">${M(pen)}</div></div><div class="stat"><div class="l">${t("dueNow")}</div><div class="v ${dueN?"neg":""}">${dueN}</div></div></div>
+ <h3>${t("pipeline")}</h3>${t("stages").map((s,i)=>`<div style="margin:6px 0"><div class="row" style="justify-content:space-between"><span>${s}</span><b>${cnt[i]}</b></div><div class="bar"><i style="width:${cnt[i]/mx*100}%;background:${SC[i]}"></i></div></div>`).join("")}
+ <h3>${t("upcoming")}</h3>${DB.fus.filter(f=>!f.d).sort((a,b)=>a.dt.localeCompare(b.dt)).slice(0,5).map(f=>`<div>${f.dt<today()?`<span class="neg">${f.dt} ${t("overdue")}</span>`:f.dt} · ${esc(cn(f.c))}: ${esc(f.t)}</div>`).join("")||`<p class="muted">${t("none")}</p>`}`}
+function custV(){const l=DB.custs.filter(c=>(sf==="all"||String(c.s)===sf)&&(!q||[c.n,c.ph,c.em,c.co].join(" ").toLowerCase().includes(q.toLowerCase())));
+ return`<div class="row" style="margin-bottom:12px"><div style="flex:2"><input id="sq" placeholder="${t("search")}" value="${esc(q)}"></div><div><select id="sf"><option value="all">${t("allS")}</option>${t("stages").map((s,i)=>`<option value="${i}" ${sf===String(i)?"selected":""}>${s}</option>`).join("")}</select></div><button class="btn primary" id="nc">+ ${t("newC")}</button></div>`+(l.length?`<div class="tw"><table><tr><th>${t("name")}</th><th>${t("stage")}</th><th>${t("total")}</th><th></th></tr>${l.map(c=>`<tr><td><b>${esc(c.n)}</b><div class="muted">${esc(c.co)} ${esc(c.ph)} ${esc(c.em)}</div></td><td><span class="tag" style="background:${SC[c.s]}22;color:${SC[c.s]}">${t("stages")[c.s]}</span></td><td>${M(spent(c.id))}</td><td><button class="btn s" data-o="${c.id}">${t("open")}</button></td></tr>`).join("")}</table></div>`:`<p class="muted">${t("none")}</p>`)}
+after.cust=()=>{$("sq").oninput=e=>{q=e.target.value;const p=e.target.selectionStart;render();const n=$("sq");n.focus();n.setSelectionRange(p,p)};$("sf").onchange=e=>{sf=e.target.value;render()};$("nc").onclick=()=>{editC="new";render()};document.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{openC=b.dataset.o;render()})};
+function dlg(){let d=$("dlg");if(!d){d=document.createElement("dialog");d.id="dlg";d.style.maxWidth="620px";document.body.appendChild(d)}return d}
+function showEdit(){const x=editC==="new"?{n:"",ph:"",em:"",co:"",s:0,src:""}:cust(editC);const d=dlg();
+ d.innerHTML=`<h2>${editC==="new"?t("newC"):t("edit")}</h2><label>${t("name")}</label><input id="en" value="${esc(x.n)}"><div class="row"><div><label>${t("phone")}</label><input id="ep" value="${esc(x.ph)}"></div><div><label>${t("email")}</label><input id="ee" value="${esc(x.em)}"></div></div><div class="row"><div><label>${t("company")}</label><input id="ec" value="${esc(x.co)}"></div><div><label>${t("stage")}</label><select id="es">${t("stages").map((s,i)=>`<option value="${i}" ${x.s===i?"selected":""}>${s}</option>`).join("")}</select></div></div><div class="row" style="margin-top:12px"><button class="btn primary" id="esv">${t("save")}</button><button class="btn" id="ecx">${t("cancel")}</button></div>`;
+ const done=()=>{editC=null;d.close();render()};if(!d.open)d.showModal();$("ecx").onclick=done;d.onclose=()=>{if(editC){editC=null;render()}};
+ $("esv").onclick=()=>{const n=$("en").value.trim();if(!n){$("en").focus();return}const o={...x,id:editC==="new"?uid():x.id,n,ph:$("ep").value.trim(),em:$("ee").value.trim(),co:$("ec").value.trim(),s:+$("es").value,notes:x.notes||[]};if(editC==="new")DB.custs.push(o);else DB.custs=DB.custs.map(c=>c.id===o.id?o:c);saveDB();done()}}
+function showC(){const c=cust(openC);if(!c){openC=null;return}const d=dlg();const ords=DB.orders.filter(o=>o.c===c.id),fus=DB.fus.filter(f=>f.c===c.id);
+ d.innerHTML=`<div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">${esc(c.n)}</h2><button class="btn s" id="cl">${t("close")}</button></div><div class="muted">${esc(c.co)} ${esc(c.ph)} ${esc(c.em)}</div>
+ <div class="row" style="margin:10px 0"><div><label>${t("stage")}</label><select id="cs">${t("stages").map((s,i)=>`<option value="${i}" ${c.s===i?"selected":""}>${s}</option>`).join("")}</select></div><button class="btn" id="ce">${t("edit")}</button><button class="btn danger" id="cd">${t("del")}</button></div>
+ <h3>${t("notes")}</h3>${(c.notes||[]).slice().reverse().map(n=>`<div class="card" style="padding:8px;margin:4px 0"><div class="muted">${n.d.slice(0,16).replace("T"," ")}</div>${esc(n.t)}</div>`).join("")}<div class="row"><div style="flex:3"><input id="nt" placeholder="${t("noteHint")}"></div><button class="btn" id="na">${t("addNote")}</button></div>
+ <h3>${t("orders")}</h3>${ords.map(o=>`<div>${o.d} · ${esc(o.i)} · ${M(o.a)} <span class="tag">${t(o.st==="paid"?"paid":"unpaid")}</span></div>`).join("")}<div class="row"><div style="flex:2"><input id="oi" placeholder="${t("item")}"></div><div><input id="oa" type="number" min="0" step="0.01" placeholder="${t("amount")}"></div><div><select id="os"><option value="paid">${t("paid")}</option><option value="pending">${t("unpaid")}</option></select></div><button class="btn" id="oadd">${t("orderAdd")}</button></div>
+ <h3>${t("fu")}</h3>${fus.map(f=>`<div class="${f.d?"muted":""}">${f.dt} · ${esc(f.t)} ${f.d?"✓":""}</div>`).join("")}<div class="row"><div style="flex:2"><input id="ft" placeholder="${t("what")}"></div><div><input id="fd" type="date" value="${today()}"></div><button class="btn" id="fadd">${t("followAdd")}</button></div>`;
+ if(!d.open)d.showModal();const close=()=>{openC=null;d.close();render()};$("cl").onclick=close;d.onclose=()=>{if(openC){openC=null;render()}};
+ $("cs").onchange=e=>{c.s=+e.target.value;saveDB()};$("ce").onclick=()=>{const id=openC;openC=null;d.close();editC=id;render()};
+ $("cd").onclick=()=>{if(confirm(t("confirm"))){DB.custs=DB.custs.filter(x=>x!==c);DB.orders=DB.orders.filter(o=>o.c!==c.id);DB.fus=DB.fus.filter(f=>f.c!==c.id);saveDB();close()}};
+ $("na").onclick=()=>{const v=$("nt").value.trim();if(!v)return;(c.notes=c.notes||[]).push({d:new Date().toISOString(),t:v});saveDB();render()};
+ $("oadd").onclick=()=>{const a=num($("oa").value),i=$("oi").value.trim();if(!i||a<=0)return;DB.orders.push({id:uid(),c:c.id,d:today(),i,a,st:$("os").value});saveDB();render()};
+ $("fadd").onclick=()=>{const v=$("ft").value.trim();if(!v)return;DB.fus.push({id:uid(),c:c.id,t:v,dt:$("fd").value||today(),d:false});saveDB();render()}}
+function fuV(){const l=DB.fus.slice().sort((a,b)=>(a.d-b.d)||a.dt.localeCompare(b.dt));
+ return l.length?`<div class="tw"><table>${l.map(f=>`<tr style="${f.d?"opacity:.5":""}"><td><input type="checkbox" data-d="${f.id}" ${f.d?"checked":""}></td><td>${f.dt}${!f.d&&f.dt<today()?` <span class="neg">${t("overdue")}</span>`:f.dt===today()&&!f.d?` <span class="warn">${t("today")}</span>`:""}</td><td><b>${esc(cn(f.c))}</b><div>${esc(f.t)}</div></td><td><button class="btn s danger" data-x="${f.id}">${t("del")}</button></td></tr>`).join("")}</table></div>`:`<p class="muted">${t("none")}</p>`}
+after.fu=()=>{document.querySelectorAll("[data-d]").forEach(i=>i.onchange=()=>{DB.fus.find(f=>f.id===i.dataset.d).d=i.checked;saveDB();render()});document.querySelectorAll("[data-x]").forEach(b=>b.onclick=()=>{DB.fus=DB.fus.filter(f=>f.id!==b.dataset.x);saveDB();render()})};
+function ordV(){const l=DB.orders.slice().sort((a,b)=>b.d.localeCompare(a.d));return l.length?`<div class="tw"><table><tr><th>${t("date")}</th><th>${t("customer")}</th><th>${t("item")}</th><th>${t("amount")}</th><th>${t("status")}</th></tr>${l.map(o=>`<tr><td>${o.d}</td><td>${esc(cn(o.c))}</td><td>${esc(o.i)}</td><td>${M(o.a)}</td><td><select data-os="${o.id}"><option value="paid" ${o.st==="paid"?"selected":""}>${t("paid")}</option><option value="pending" ${o.st!=="paid"?"selected":""}>${t("unpaid")}</option></select></td></tr>`).join("")}</table></div>`:`<p class="muted">${t("none")}</p>`}
+after.orders=()=>document.querySelectorAll("[data-os]").forEach(s=>s.onchange=()=>{DB.orders.find(o=>o.id===s.dataset.os).st=s.value;saveDB();render()});
+function dataV(){return`<div class="row"><div><label>${t("currency")}</label><input id="cu" value="${esc(DB.cur)}"></div></div><div class="row" style="margin-top:10px"><button class="btn" id="xc">${t("exportCsv")}</button><button class="btn" id="xo">${t("exportOrders")}</button><button class="btn" id="ic">${t("importCsv")}</button></div><p class="muted">${t("csvHint")}</p><div class="row"><button class="btn" id="bk">${t("backup")}</button><button class="btn" id="rs">${t("restore")}</button></div>
+ <h3>${t("pin")}</h3><div class="row"><div><input id="pin" type="password" inputmode="numeric" maxlength="12"></div><button class="btn" id="sp">${t("setpin")}</button>${DB.pin?`<button class="btn danger" id="cp">${t("clearpin")}</button>`:""}</div><p class="muted">${t("pinhint")}</p>`}
+after.data=()=>{$("cu").onchange=e=>{DB.cur=e.target.value.trim();saveDB()};
+ $("xc").onclick=()=>dlBlob(new Blob([toCSV([["name","phone","email","company","stage","total_paid"],...DB.custs.map(c=>[c.n,c.ph,c.em,c.co,t("stages")[c.s],spent(c.id)])])],{type:"text/csv"}),"customers.csv");
+ $("xo").onclick=()=>dlBlob(new Blob([toCSV([["date","customer","item","amount","status"],...DB.orders.map(o=>[o.d,cn(o.c),o.i,o.a,o.st])])],{type:"text/csv"}),"orders.csv");
+ $("ic").onclick=()=>pickFile(".csv,text/csv",txt=>{let n=0;parseCSV(txt).forEach((r,i)=>{if(i===0&&/name|الاسم/i.test(r[0]))return;if(!r[0])return;let s=t("stages").findIndex(x=>x.toLowerCase()===String(r[4]||"").trim().toLowerCase());DB.custs.push({id:uid(),n:r[0],ph:r[1]||"",em:r[2]||"",co:r[3]||"",s:s<0?0:s,notes:[]});n++});saveDB();render();toast(n+" ✓")});
+ $("bk").onclick=()=>exportJSON("crm-backup.json");$("rs").onclick=importJSON;
+ $("sp").onclick=async()=>{const p=$("pin").value;if(p.length<3){toast("≥3");return}DB.pin=await sha(p);saveDB();toast(t("pinset"));render()};if($("cp"))$("cp").onclick=()=>{DB.pin="";saveDB();render()}};
+window.__T={get DB(){return DB},render,setTab(x){tab=x;render()}};
+document.documentElement.lang=ui;document.documentElement.dir=ui==="ar"?"rtl":"ltr";render();
+
+</script></body></html>

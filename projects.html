@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Project Manager | مدير المشاريع</title>
+<style>*{box-sizing:border-box}
+:root{--ac:#1f6feb;--bd:#dde1e6;--mut:#667}
+body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;background:#f1f3f6;color:#1b1f24;font-size:15px}
+header{background:#fff;border-bottom:1px solid var(--bd);padding:10px 16px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;position:sticky;top:0;z-index:5}
+header h1{font-size:18px;margin:0;flex:1;min-width:140px}
+.btn{font:inherit;border:1px solid #c5ccd4;background:#fff;border-radius:8px;padding:7px 12px;cursor:pointer;color:inherit}
+.btn.primary{background:var(--ac);border-color:var(--ac);color:#fff}
+.btn.danger{color:#b42318;border-color:#e4b1ac}
+.btn.s{padding:3px 8px;font-size:13px}
+.btn:disabled{opacity:.45}
+nav.tabs{display:flex;gap:6px;overflow-x:auto;padding:10px 16px 0;max-width:1200px;margin:auto}
+nav.tabs button{font:inherit;border:0;background:#e3e7ec;padding:8px 14px;border-radius:8px 8px 0 0;cursor:pointer;white-space:nowrap}
+nav.tabs button.on{background:#fff;font-weight:600;box-shadow:0 -2px 0 var(--ac) inset}
+main{max-width:1200px;margin:auto;padding:0 16px 40px}
+.panel{background:#fff;border:1px solid var(--bd);border-radius:0 12px 12px 12px;padding:14px;min-height:300px}
+.card{background:#fff;border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:12px}
+.grid{display:grid;gap:12px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.stat{background:#f6f8fa;border:1px solid var(--bd);border-radius:10px;padding:10px 12px}
+.stat .l{font-size:12px;color:var(--mut)}.stat .v{font-size:20px;font-weight:700;margin-top:2px}
+.pos{color:#117a3d}.neg{color:#b42318}.warn{color:#b26a00}
+label{display:block;font-size:12px;color:#555;margin:8px 0 3px}
+input,select,textarea{font:inherit;width:100%;padding:7px 8px;border:1px solid #c5ccd4;border-radius:8px;background:#fff;color:inherit}
+input[type=checkbox],input[type=radio]{width:auto}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}
+.row>*{flex:1;min-width:110px}
+.row>.btn{flex:0 0 auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:7px 8px;border-bottom:1px solid #edf0f3;text-align:start;vertical-align:top}
+th{font-size:12px;color:var(--mut);font-weight:600}
+.tw{overflow-x:auto}
+h2{font-size:16px;margin:0 0 10px}h3{font-size:14px;margin:14px 0 8px}
+.bar{height:10px;background:#e8ebef;border-radius:6px;overflow:hidden}.bar>i{display:block;height:100%;background:var(--ac)}
+.bar.over>i{background:#d92d20}.bar.near>i{background:#f79009}
+.muted{color:var(--mut);font-size:13px}
+.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:8px 14px;border-radius:8px;opacity:0;transition:.3s;pointer-events:none;z-index:50}
+.toast.on{opacity:1}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;background:#e8f0fe;color:#1a56c4}
+dialog{border:1px solid var(--bd);border-radius:12px;max-width:520px;width:92%;padding:16px}
+dialog::backdrop{background:rgba(0,0,0,.4)}
+@media print{header,nav.tabs,.noprint{display:none!important}body{background:#fff}.panel{border:0}}
+</style></head><body>
+<header><h1 id="ttl"></h1><span id="hdr"></span><button class="btn" id="langb"></button></header>
+<nav class="tabs" id="tabs"></nav><main><div class="panel" id="view"></div></main>
+<script>
+const APP="projects";
+const DICT={en:{title:"Project Manager",board:"Board",cal:"Calendar",rep:"Reports",data:"Data",todo:"To do",doing:"In progress",done:"Done",newTask:"New task",task:"Task",desc:"Details",prio:"Priority",high:"High",med:"Medium",lowp:"Low",due:"Due date",prog:"Progress %",project:"Project",allP:"All projects",noP:"No project",save:"Save",cancel:"Cancel",del:"Delete",edit:"Edit",confirm:"Delete?",status:"Status",overdue:"Overdue",today:"Today",completion:"Overall completion",tasks:"Tasks",byStatus:"By status",byPrio:"By priority",byProject:"By project",overdueT:"Overdue tasks",upcoming:"Due in next 7 days",none:"Nothing here",exportCsv:"Export tasks (CSV)",backup:"Backup (JSON)",restore:"Restore backup",imported:"Imported",badfile:"Could not read the file",addProject:"New project",projName:"Project name",avg:"Average progress",filter:"Project",mon:["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],prev:"◀",next:"▶",search:"Search tasks...",dueSoon:"due",move:"Move",tasksDue:"Tasks due",noTasks:"No tasks this day",delProj:"Delete project (tasks stay without project)"},
+ar:{title:"مدير المشاريع",board:"اللوحة",cal:"التقويم",rep:"التقارير",data:"البيانات",todo:"للعمل",doing:"قيد التنفيذ",done:"تم",newTask:"مهمة جديدة",task:"المهمة",desc:"التفاصيل",prio:"الأولوية",high:"عالية",med:"متوسطة",lowp:"منخفضة",due:"تاريخ التسليم",prog:"نسبة الإنجاز %",project:"المشروع",allP:"كل المشاريع",noP:"بدون مشروع",save:"حفظ",cancel:"إلغاء",del:"حذف",edit:"تعديل",confirm:"حذف؟",status:"الحالة",overdue:"متأخرة",today:"اليوم",completion:"نسبة الإنجاز الكلية",tasks:"المهام",byStatus:"حسب الحالة",byPrio:"حسب الأولوية",byProject:"حسب المشروع",overdueT:"مهام متأخرة",upcoming:"مستحقة خلال 7 أيام",none:"لا يوجد شيء",exportCsv:"تصدير المهام (CSV)",backup:"نسخة احتياطية (JSON)",restore:"استرجاع نسخة",imported:"تم الاستيراد",badfile:"تعذر قراءة الملف",addProject:"مشروع جديد",projName:"اسم المشروع",avg:"متوسط الإنجاز",filter:"المشروع",mon:["الإثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت","الأحد"],prev:"▶",next:"◀",search:"ابحثي في المهام...",dueSoon:"تسليم",move:"نقل",tasksDue:"مهام اليوم",noTasks:"لا مهام في هذا اليوم",delProj:"حذف المشروع (تبقى المهام بدون مشروع)"}};
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const num=v=>{v=parseFloat(String(v).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(",","."));return isFinite(v)?v:0};
+let ui=(()=>{try{return localStorage.getItem(APP+".ui")||"en"}catch(e){return"en"}})();
+let DB;
+function loadDB(def){try{DB=Object.assign({},def,JSON.parse(localStorage.getItem(APP+".db")||"{}"))}catch(e){DB=JSON.parse(JSON.stringify(def))}}
+function saveDB(){try{localStorage.setItem(APP+".db",JSON.stringify(DB))}catch(e){toast("Storage full / blocked")}}
+function t(k){return(DICT[ui]&&DICT[ui][k])??DICT.en[k]??k}
+function toast(m){let e=$("toast");if(!e){e=document.createElement("div");e.id="toast";e.className="toast";document.body.appendChild(e)}e.textContent=m;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),2500)}
+function dlBlob(blob,name){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove()}
+function csvCell(v){v=String(v??"");return/[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
+function toCSV(rows){return"\ufeff"+rows.map(r=>r.map(csvCell).join(",")).join("\r\n")}
+function parseCSV(text){text=text.replace(/^\ufeff/,"");const rows=[];let row=[],cell="",q=false;
+ const sep=(text.split("\n")[0].match(/;/g)||[]).length>(text.split("\n")[0].match(/,/g)||[]).length?";":",";
+ for(let i=0;i<text.length;i++){const c=text[i];
+  if(q){if(c=='"'){if(text[i+1]=='"'){cell+='"';i++}else q=false}else cell+=c}
+  else if(c=='"')q=true;else if(c===sep){row.push(cell);cell=""}
+  else if(c=="\n"||c=="\r"){if(c=="\r"&&text[i+1]=="\n")i++;row.push(cell);if(row.some(x=>x!==""))rows.push(row);row=[];cell=""}
+  else cell+=c}
+ if(cell!==""||row.length){row.push(cell);if(row.some(x=>x!==""))rows.push(row)}return rows}
+function pickFile(accept,cb){const i=document.createElement("input");i.type="file";i.accept=accept;i.onchange=()=>{const f=i.files[0];if(!f)return;const r=new FileReader();r.onload=()=>cb(r.result,f);r.readAsText(f)};i.click()}
+function exportJSON(name){dlBlob(new Blob([JSON.stringify(DB,null,1)],{type:"application/json"}),name)}
+function importJSON(){pickFile(".json",txt=>{try{const o=JSON.parse(txt);if(typeof o!=="object"||!o)throw 0;DB=Object.assign({},DB,o);saveDB();render();toast(t("imported"))}catch(e){toast(t("badfile"))}})}
+function setUI(l){ui=l;try{localStorage.setItem(APP+".ui",ui)}catch(e){}document.documentElement.lang=ui;document.documentElement.dir=ui==="ar"?"rtl":"ltr";render()}
+function money(v,cur){const c=cur||(DB&&DB.currency)||"";return(Math.round(v*100)/100).toLocaleString("en-US",{minimumFractionDigits:0,maximumFractionDigits:2})+(c?" "+c:"")}
+const COLORS=["#1f6feb","#d92d20","#12b76a","#f79009","#7a5af8","#06aed4","#e31b54","#667085","#ee46bc","#4ca30d"];
+function pie(canvas,items){const c=canvas,g=c.getContext("2d"),W=c.width=c.clientWidth*2||600,H=c.height=320;g.clearRect(0,0,W,H);const tot=items.reduce((a,b)=>a+b.v,0);
+ if(!tot){g.fillStyle="#999";g.font="26px sans-serif";g.textAlign="center";g.fillText("—",W/2,H/2);return}
+ let a=-Math.PI/2;const r=Math.min(H/2-10,W/4);const cx=r+10,cy=H/2;
+ items.forEach((it,i)=>{const d=it.v/tot*Math.PI*2;g.beginPath();g.moveTo(cx,cy);g.arc(cx,cy,r,a,a+d);g.fillStyle=COLORS[i%COLORS.length];g.fill();a+=d});
+ g.font="24px sans-serif";g.textAlign="left";items.slice(0,9).forEach((it,i)=>{const y=30+i*32;g.fillStyle=COLORS[i%COLORS.length];g.fillRect(cx*2+20,y-16,20,20);g.fillStyle="#222";g.fillText(it.l.slice(0,16)+" "+Math.round(it.v/tot*100)+"%",cx*2+50,y)})}
+function bars(canvas,labels,series){const c=canvas,g=c.getContext("2d"),W=c.width=c.clientWidth*2||600,H=c.height=320;g.clearRect(0,0,W,H);
+ const mx=Math.max(1,...series.flatMap(s=>s.d));const n=labels.length,gw=(W-60)/n;
+ g.font="22px sans-serif";g.textAlign="center";
+ labels.forEach((l,i)=>{g.fillStyle="#555";g.fillText(l,60+gw*i+gw/2,H-6);series.forEach((s,k)=>{const bw=gw/(series.length+1),h=(H-50)*s.d[i]/mx;g.fillStyle=s.c;g.fillRect(60+gw*i+bw/2+k*bw,H-30-h,bw*.9,h)})});
+ g.fillStyle="#888";g.textAlign="right";g.fillText(Math.round(mx),52,26)}
+
+
+loadDB({projects:[],tasks:[]});
+let tab="board",pf="all",q="",editT=null,cm=today().slice(0,7),selDay=null;
+const TABS=["board","cal","rep","data"],COLS=["todo","doing","done"];
+const PR={high:"#d92d20",med:"#f79009",low:"#12b76a"};
+const pname=id=>id?(DB.projects.find(p=>p.id===id)||{n:t("noP")}).n:t("noP");
+const vis=()=>DB.tasks.filter(x=>(pf==="all"||x.p===pf)&&(!q||(x.t+" "+x.d).toLowerCase().includes(q.toLowerCase())));
+const isOver=x=>x.s!=="done"&&x.due&&x.due<today();
+function render(){
+ $("ttl").textContent=t("title");$("langb").textContent=ui==="ar"?"English":"العربية";$("langb").onclick=()=>setUI(ui==="ar"?"en":"ar");
+ $("tabs").innerHTML=TABS.map(k=>`<button class="${k===tab?"on":""}" data-t="${k}">${t(k)}</button>`).join("");
+ $("tabs").onclick=e=>{const b=e.target.closest("[data-t]");if(b){tab=b.dataset.t;render()}};
+ $("view").innerHTML=({board,cal,rep,data}[tab])();if(after[tab])after[tab]();if(editT)showEdit()}
+const after={};
+function filterBar(){return`<div class="row noprint" style="margin-bottom:12px"><div><label>${t("filter")}</label><select id="pf"><option value="all">${t("allP")}</option>${DB.projects.map(p=>`<option value="${p.id}" ${pf===p.id?"selected":""}>${esc(p.n)}</option>`).join("")}</select></div><div style="flex:2"><label>&nbsp;</label><input id="sq" placeholder="${t("search")}" value="${esc(q)}"></div><button class="btn primary" id="nt">+ ${t("newTask")}</button></div>`}
+function bindFilter(){$("pf").onchange=e=>{pf=e.target.value;render()};$("sq").oninput=e=>{q=e.target.value;const p=e.target.selectionStart;render();const n=$("sq");n.focus();n.setSelectionRange(p,p)};$("nt").onclick=()=>{editT="new";render()}}
+function card(x){const o=isOver(x);return`<div class="card kc" draggable="true" data-id="${x.id}" style="margin:0 0 8px;padding:10px;border-inline-start:5px solid ${PR[x.pr]}"><div class="row" style="justify-content:space-between;gap:4px"><b style="flex:1">${esc(x.t)}</b><button class="btn s" data-ed="${x.id}">${t("edit")}</button></div>${x.p?`<div class="muted">${esc(pname(x.p))}</div>`:""}${x.due?`<div class="muted ${o?"neg":""}">${x.due}${o?" · "+t("overdue"):""}</div>`:""}<div class="bar" style="margin:6px 0"><i style="width:${x.g}%"></i></div><div class="row" style="justify-content:space-between;align-items:center"><span class="muted">${x.g}%</span><span class="noprint"><button class="btn s" data-mv="${x.id}" data-d="-1">${t("prev")}</button> <button class="btn s" data-mv="${x.id}" data-d="1">${t("next")}</button></span></div></div>`}
+function board(){const l=vis();return filterBar()+`<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr));align-items:start">${COLS.map(c=>{const a=l.filter(x=>x.s===c);return`<div class="col" data-col="${c}" style="background:#f3f5f8;border-radius:10px;padding:10px;min-height:120px"><h3 style="margin-top:0">${t(c)} <span class="tag">${a.length}</span></h3>${a.map(card).join("")}</div>`}).join("")}</div>`}
+after.board=()=>{bindFilter();
+ document.querySelectorAll("[data-ed]").forEach(b=>b.onclick=()=>{editT=b.dataset.ed;render()});
+ document.querySelectorAll("[data-mv]").forEach(b=>b.onclick=()=>{const x=DB.tasks.find(y=>y.id===b.dataset.mv);const i=Math.min(2,Math.max(0,COLS.indexOf(x.s)+ +b.dataset.d));setStatus(x,COLS[i]);saveDB();render()});
+ document.querySelectorAll(".kc").forEach(c=>c.addEventListener("dragstart",e=>e.dataTransfer.setData("text/plain",c.dataset.id)));
+ document.querySelectorAll(".col").forEach(c=>{c.addEventListener("dragover",e=>e.preventDefault());c.addEventListener("drop",e=>{e.preventDefault();const x=DB.tasks.find(y=>y.id===e.dataTransfer.getData("text/plain"));if(x){setStatus(x,c.dataset.col);saveDB();render()}})})};
+function setStatus(x,s){x.s=s;if(s==="done")x.g=100;else if(s==="todo")x.g=0;else if(x.g===0||x.g===100)x.g=x.g===100?90:10}
+function showEdit(){const x=editT==="new"?{t:"",d:"",pr:"med",due:"",g:0,s:"todo",p:pf==="all"?"":pf}:DB.tasks.find(y=>y.id===editT);if(!x){editT=null;return}
+ let d=$("dlg");if(!d){d=document.createElement("dialog");d.id="dlg";document.body.appendChild(d)}
+ d.innerHTML=`<h2>${editT==="new"?t("newTask"):t("edit")}</h2><label>${t("task")}</label><input id="et" value="${esc(x.t)}"><label>${t("desc")}</label><textarea id="ed" rows="3">${esc(x.d)}</textarea>
+ <div class="row"><div><label>${t("prio")}</label><select id="ep"><option value="high" ${x.pr==="high"?"selected":""}>${t("high")}</option><option value="med" ${x.pr==="med"?"selected":""}>${t("med")}</option><option value="low" ${x.pr==="low"?"selected":""}>${t("lowp")}</option></select></div><div><label>${t("status")}</label><select id="es">${COLS.map(c=>`<option value="${c}" ${x.s===c?"selected":""}>${t(c)}</option>`).join("")}</select></div></div>
+ <div class="row"><div><label>${t("due")}</label><input type="date" id="edue" value="${x.due}"></div><div><label>${t("project")}</label><select id="epj"><option value="">${t("noP")}</option>${DB.projects.map(p=>`<option value="${p.id}" ${x.p===p.id?"selected":""}>${esc(p.n)}</option>`).join("")}</select></div></div>
+ <label>${t("prog")}: <b id="egv">${x.g}</b></label><input type="range" id="eg" min="0" max="100" step="5" value="${x.g}">
+ <div class="row" style="margin-top:12px"><button class="btn primary" id="esv">${t("save")}</button><button class="btn" id="ecx">${t("cancel")}</button>${editT!=="new"?`<button class="btn danger" id="edl">${t("del")}</button>`:""}</div>`;
+ if(!d.open)d.showModal();
+ $("eg").oninput=e=>$("egv").textContent=e.target.value;
+ const done=()=>{editT=null;d.close();render()};$("ecx").onclick=done;d.onclose=()=>{if(editT){editT=null;render()}};
+ if($("edl"))$("edl").onclick=()=>{if(confirm(t("confirm"))){DB.tasks=DB.tasks.filter(y=>y!==x);saveDB();done()}};
+ $("esv").onclick=()=>{const tt=$("et").value.trim();if(!tt){$("et").focus();return}const o={id:editT==="new"?uid():x.id,t:tt,d:$("ed").value,pr:$("ep").value,s:$("es").value,due:$("edue").value,p:$("epj").value,g:+$("eg").value};
+  if(o.s==="done")o.g=100;else if(o.g===100&&o.s!=="done")o.s="done";
+  if(editT==="new")DB.tasks.push(o);else DB.tasks=DB.tasks.map(y=>y.id===o.id?o:y);saveDB();done()}}
+function cal(){const [y,m]=cm.split("-").map(Number);const first=new Date(y,m-1,1),dim=new Date(y,m,0).getDate();const off=(first.getDay()+6)%7;const l=vis();
+ let cells="";for(let i=0;i<off;i++)cells+="<div></div>";
+ for(let d=1;d<=dim;d++){const ds=cm+"-"+String(d).padStart(2,"0");const a=l.filter(x=>x.due===ds);cells+=`<div class="cd" data-d="${ds}" style="border:1px solid ${ds===today()?"var(--ac)":"#e3e7ec"};border-radius:8px;min-height:64px;padding:3px;cursor:pointer;background:${selDay===ds?"#eaf2ff":"#fff"};overflow:hidden"><div class="muted">${d}</div>${a.slice(0,3).map(x=>`<div style="font-size:11px;background:${x.s==="done"?"#d1fadf":PR[x.pr]+"22"};border-inline-start:3px solid ${PR[x.pr]};padding:1px 3px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(x.t)}</div>`).join("")}${a.length>3?`<div class="muted">+${a.length-3}</div>`:""}</div>`}
+ const sel=selDay?l.filter(x=>x.due===selDay):[];
+ return filterBar()+`<div class="row" style="align-items:center;justify-content:center;margin-bottom:8px"><button class="btn" id="cp">${t("prev")}</button><b style="flex:0 0 auto">${cm}</b><button class="btn" id="cn">${t("next")}</button></div><div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px">${t("mon").map(n=>`<div class="muted" style="text-align:center;font-size:11px">${n.slice(0,3)}</div>`).join("")}${cells}</div>`+(selDay?`<h3>${t("tasksDue")} ${selDay}</h3>${sel.length?sel.map(card).join(""):`<p class="muted">${t("noTasks")}</p>`}`:"")}
+after.cal=()=>{bindFilter();$("cp").onclick=()=>{const [y,m]=cm.split("-").map(Number);const d=new Date(y,m-2,1);cm=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");render()};$("cn").onclick=()=>{const [y,m]=cm.split("-").map(Number);const d=new Date(y,m,1);cm=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");render()};
+ document.querySelectorAll(".cd").forEach(c=>c.onclick=()=>{selDay=c.dataset.d;render()});
+ document.querySelectorAll("[data-ed]").forEach(b=>b.onclick=()=>{editT=b.dataset.ed;render()});
+ document.querySelectorAll("[data-mv]").forEach(b=>b.onclick=()=>{const x=DB.tasks.find(y=>y.id===b.dataset.mv);const i=Math.min(2,Math.max(0,COLS.indexOf(x.s)+ +b.dataset.d));setStatus(x,COLS[i]);saveDB();render()})};
+function rep(){const l=vis();const n=l.length;const avg=n?Math.round(l.reduce((a,x)=>a+x.g,0)/n):0;const cnt=(f)=>l.filter(f).length;
+ const bar=(lab,v,tot,col)=>`<div style="margin:6px 0"><div class="row" style="justify-content:space-between"><span>${lab}</span><span>${v}/${tot}</span></div><div class="bar"><i style="width:${tot?v/tot*100:0}%;${col?"background:"+col:""}"></i></div></div>`;
+ const od=l.filter(isOver),up=l.filter(x=>x.s!=="done"&&x.due&&x.due>=today()&&x.due<=new Date(Date.now()+7*864e5).toISOString().slice(0,10));
+ const projs=DB.projects.map(p=>{const a=l.filter(x=>x.p===p.id);return{p,a,avg:a.length?Math.round(a.reduce((s,x)=>s+x.g,0)/a.length):0}});
+ return filterBar()+`<div class="grid g4"><div class="stat"><div class="l">${t("tasks")}</div><div class="v">${n}</div></div><div class="stat"><div class="l">${t("completion")}</div><div class="v pos">${avg}%</div></div><div class="stat"><div class="l">${t("done")}</div><div class="v">${cnt(x=>x.s==="done")}</div></div><div class="stat"><div class="l">${t("overdue")}</div><div class="v ${od.length?"neg":""}">${od.length}</div></div></div>
+ <div class="grid g2" style="margin-top:12px"><div class="card"><h3>${t("byStatus")}</h3>${COLS.map(c=>bar(t(c),cnt(x=>x.s===c),n)).join("")}</div><div class="card"><h3>${t("byPrio")}</h3>${["high","med","low"].map(c=>bar(t(c==="low"?"lowp":c),cnt(x=>x.pr===c),n,PR[c])).join("")}</div></div>
+ <div class="card"><h3>${t("byProject")}</h3>${projs.map(o=>bar(esc(o.p.n)+" · "+t("avg")+" "+o.avg+"%",o.a.filter(x=>x.s==="done").length,o.a.length)).join("")||`<p class="muted">${t("none")}</p>`}</div>
+ <div class="grid g2"><div class="card"><h3>${t("overdueT")}</h3>${od.map(x=>`<div>${esc(x.t)} <span class="neg">${x.due}</span></div>`).join("")||`<p class="muted">${t("none")}</p>`}</div><div class="card"><h3>${t("upcoming")}</h3>${up.map(x=>`<div>${esc(x.t)} <span class="muted">${x.due}</span></div>`).join("")||`<p class="muted">${t("none")}</p>`}</div></div>`}
+after.rep=bindFilter;
+function data(){return`<h3>${t("addProject")}</h3><div class="row"><div style="flex:2"><input id="np" placeholder="${t("projName")}"></div><button class="btn primary" id="ap">${t("save")}</button></div>
+ ${DB.projects.map(p=>`<div class="row" style="margin:6px 0" data-p="${p.id}"><div style="flex:2"><input value="${esc(p.n)}"></div><button class="btn s danger" data-dp>${t("del")}</button></div>`).join("")}
+ <h3>${t("data")}</h3><div class="row"><button class="btn" id="xc">${t("exportCsv")}</button><button class="btn" id="bk">${t("backup")}</button><button class="btn" id="rs">${t("restore")}</button></div>`}
+after.data=()=>{$("ap").onclick=()=>{const n=$("np").value.trim();if(!n)return;DB.projects.push({id:uid(),n});saveDB();render()};
+ document.querySelectorAll("[data-p] input").forEach(i=>i.onchange=()=>{DB.projects.find(p=>p.id===i.closest("[data-p]").dataset.p).n=i.value.trim()||"-";saveDB()});
+ document.querySelectorAll("[data-dp]").forEach(b=>b.onclick=()=>{const id=b.closest("[data-p]").dataset.p;if(!confirm(t("delProj")+"?"))return;DB.projects=DB.projects.filter(p=>p.id!==id);DB.tasks.forEach(x=>{if(x.p===id)x.p=""});saveDB();render()});
+ $("xc").onclick=()=>dlBlob(new Blob([toCSV([["task","details","project","status","priority","due","progress"],...DB.tasks.map(x=>[x.t,x.d,pname(x.p),x.s,x.pr,x.due,x.g])])],{type:"text/csv"}),"tasks.csv");
+ $("bk").onclick=()=>exportJSON("projects-backup.json");$("rs").onclick=importJSON};
+window.__T={get DB(){return DB},render,setTab(x){tab=x;render()},setStatus};
+document.documentElement.lang=ui;document.documentElement.dir=ui==="ar"?"rtl":"ltr";render();
+
+</script></body></html>

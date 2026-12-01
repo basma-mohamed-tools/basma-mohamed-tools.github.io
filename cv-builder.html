@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CV Builder | منشئ السيرة الذاتية</title>
+<style>
+:root{--accent:#1f6feb;--cvfont:Arial,Helvetica,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;background:#f1f3f6;color:#1b1f24}
+header{background:#fff;border-bottom:1px solid #dde1e6;padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;position:sticky;top:0;z-index:5}
+header h1{font-size:18px;margin:0;flex:1;min-width:150px}
+button,select,input[type=color]{font:inherit}
+.btn{border:1px solid #c5ccd4;background:#fff;border-radius:8px;padding:7px 12px;cursor:pointer}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn:hover{filter:brightness(.96)}
+main{display:grid;grid-template-columns:minmax(300px,420px) 1fr;gap:16px;padding:16px;max-width:1400px;margin:auto}
+@media(max-width:860px){main{grid-template-columns:1fr}}
+.panel{background:#fff;border:1px solid #dde1e6;border-radius:12px;padding:14px}
+.panel h2{font-size:14px;margin:16px 0 8px;color:#444;text-transform:uppercase;letter-spacing:.04em}
+.panel h2:first-child{margin-top:0}
+label{display:block;font-size:12px;color:#555;margin:8px 0 3px}
+input[type=text],input[type=email],input[type=tel],textarea,select{width:100%;padding:8px;border:1px solid #c5ccd4;border-radius:8px;background:#fff}
+textarea{min-height:70px;resize:vertical}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.item{border:1px dashed #c5ccd4;border-radius:10px;padding:10px;margin:8px 0;background:#fafbfc}
+.item .tools{display:flex;gap:6px;justify-content:flex-end;margin-top:6px}
+.small{padding:3px 9px;font-size:12px}
+.tpl{display:flex;gap:8px;flex-wrap:wrap}
+.tpl button.on{outline:2px solid var(--accent)}
+.pwrap{overflow:auto}
+#page{background:#fff;width:210mm;min-height:297mm;margin:0 auto;box-shadow:0 2px 12px rgba(0,0,0,.15);font-family:var(--cvfont);color:#222;font-size:10.5pt;line-height:1.45}
+@media(max-width:860px){.pwrap{zoom:.45}}
+.cv{padding:16mm 16mm}
+.cv h1{margin:0;font-size:24pt;line-height:1.15;color:var(--accent)}
+.cv .title{font-size:12pt;color:#555;margin-top:2px}
+.cv .contact{margin-top:6px;font-size:9.5pt;color:#444}
+.cv h3{font-size:11pt;text-transform:uppercase;letter-spacing:.06em;color:var(--accent);border-bottom:2px solid var(--accent);padding-bottom:2px;margin:14px 0 6px}
+.cv .e{margin:6px 0;break-inside:avoid}
+.cv .e .h{display:flex;justify-content:space-between;gap:10px;font-weight:700}
+.cv .e .s{color:#555}
+.cv .e .d{font-weight:400;color:#555;font-size:9.5pt;white-space:nowrap}
+.cv p,.cv ul{margin:3px 0}
+.cv ul{padding-inline-start:18px}
+.cv .skills span{display:inline-block;margin:2px 10px 2px 0}
+/* template: side */
+.t-side .cv{display:grid;grid-template-columns:62mm 1fr;padding:0;min-height:297mm}
+.t-side .l{background:var(--accent);color:#fff;padding:16mm 8mm}
+.t-side .l h1{color:#fff;font-size:20pt}
+.t-side .l .title,.t-side .l .contact{color:#fff;opacity:.92}
+.t-side .l h3{color:#fff;border-color:rgba(255,255,255,.6)}
+.t-side .r{padding:16mm 10mm}
+.t-side .l .skills span{display:block}
+/* template: classic */
+.t-classic .cv{text-align:center}
+.t-classic .cv>.top h1{color:#111}
+.t-classic h3{color:#111;border-bottom:1px solid #111;text-align:start}
+.t-classic .sec{text-align:start}
+.t-classic .e .h{font-weight:700}
+[dir=rtl] .cv .skills span{margin:2px 0 2px 10px}
+@media print{
+ @page{size:A4;margin:0}
+ body{background:#fff}
+ header,.panel,.noprint{display:none!important}
+ main{display:block;padding:0;max-width:none}
+ .pwrap{overflow:visible;zoom:1!important}
+ #page{box-shadow:none;width:210mm;margin:0}
+ *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:8px 14px;border-radius:8px;opacity:0;transition:.3s;pointer-events:none}
+.toast.on{opacity:1}
+</style>
+</head>
+<body>
+<header class="noprint">
+  <h1 data-i="title">CV Builder</h1>
+  <button class="btn" id="lang">العربية</button>
+  <button class="btn" id="sample" data-i="sample">Load sample</button>
+  <button class="btn" id="export" data-i="export">Export data</button>
+  <button class="btn" id="import" data-i="import">Import data</button>
+  <input type="file" id="file" accept=".json" hidden>
+  <button class="btn primary" id="pdf" data-i="pdf">Download PDF</button>
+</header>
+<main>
+<section class="panel noprint" id="form">
+  <h2 data-i="design">Design</h2>
+  <div class="tpl" id="tpls"></div>
+  <div class="row2">
+    <div><label data-i="color">Accent color</label><input type="color" id="color" value="#1f6feb" style="width:100%;height:36px"></div>
+    <div><label data-i="font">Font</label>
+      <select id="font">
+        <option value="Arial,Helvetica,sans-serif">Arial</option>
+        <option value="Tahoma,Arial,sans-serif">Tahoma</option>
+        <option value="'Segoe UI',Tahoma,sans-serif">Segoe UI</option>
+        <option value="Georgia,'Times New Roman',serif">Georgia</option>
+        <option value="'Times New Roman',Times,serif">Times New Roman</option>
+        <option value="'Courier New',monospace">Courier New</option>
+      </select></div>
+  </div>
+  <div class="row2">
+    <div><label data-i="cvlang">CV language / direction</label>
+      <select id="cvdir"><option value="ltr">English (LTR)</option><option value="rtl">العربية (RTL)</option></select></div>
+    <div><label data-i="size">Text size</label>
+      <select id="size"><option value="9.5">Small</option><option value="10.5" selected>Normal</option><option value="11.5">Large</option></select></div>
+  </div>
+  <h2 data-i="personal">Personal details</h2>
+  <label data-i="name">Full name</label><input type="text" id="name">
+  <label data-i="jobtitle">Job title</label><input type="text" id="jobtitle">
+  <div class="row2">
+    <div><label data-i="email">Email</label><input type="email" id="email"></div>
+    <div><label data-i="phone">Phone</label><input type="tel" id="phone"></div>
+  </div>
+  <label data-i="location">Location</label><input type="text" id="location">
+  <label data-i="link">Website / LinkedIn</label><input type="text" id="link">
+  <label data-i="summary">Summary</label><textarea id="summary"></textarea>
+  <h2 data-i="experience">Experience</h2><div id="exp"></div><button class="btn small" data-add="exp" data-i="add">+ Add</button>
+  <h2 data-i="education">Education</h2><div id="edu"></div><button class="btn small" data-add="edu" data-i="add">+ Add</button>
+  <h2 data-i="skills">Skills</h2>
+  <label data-i="skillshint">Comma separated</label><textarea id="skills"></textarea>
+  <h2 data-i="languages">Languages</h2>
+  <label data-i="skillshint">Comma separated</label><textarea id="langs"></textarea>
+  <button class="btn" id="clear" style="margin-top:14px" data-i="clear">Clear all</button>
+  <div style="font-size:12px;color:#777;margin-top:8px" data-i="saved">Saved automatically in this browser.</div>
+</section>
+<section class="pwrap"><div id="page"></div></section>
+</main>
+<div class="toast" id="toast"></div>
+<script>
+const T={en:{title:"CV Builder",sample:"Load sample",export:"Export data",import:"Import data",pdf:"Download PDF",design:"Design",color:"Accent color",font:"Font",cvlang:"CV language / direction",size:"Text size",personal:"Personal details",name:"Full name",jobtitle:"Job title",email:"Email",phone:"Phone",location:"Location",link:"Website / LinkedIn",summary:"Summary",experience:"Experience",education:"Education",skills:"Skills",languages:"Languages",skillshint:"Comma separated",add:"+ Add",clear:"Clear all",saved:"Saved automatically in this browser.",remove:"Remove",up:"Up",down:"Down",role:"Position",org:"Company",from:"From",to:"To",desc:"Details (one bullet per line)",degree:"Degree",school:"School",pdfhint:"In the print window choose \"Save as PDF\".",confirm:"Delete all data?",tpl:["Modern","Sidebar","Classic"],sec:{summary:"Summary",experience:"Experience",education:"Education",skills:"Skills",languages:"Languages"}},
+ar:{title:"منشئ السيرة الذاتية",sample:"مثال جاهز",export:"تصدير البيانات",import:"استيراد البيانات",pdf:"تحميل PDF",design:"التصميم",color:"لون التصميم",font:"الخط",cvlang:"لغة واتجاه السيرة",size:"حجم الخط",personal:"البيانات الشخصية",name:"الاسم الكامل",jobtitle:"المسمى الوظيفي",email:"البريد الإلكتروني",phone:"الهاتف",location:"المدينة",link:"الموقع / لينكدإن",summary:"نبذة",experience:"الخبرات",education:"التعليم",skills:"المهارات",languages:"اللغات",skillshint:"افصل بينها بفاصلة",add:"+ إضافة",clear:"مسح الكل",saved:"يتم الحفظ تلقائيا في هذا المتصفح.",remove:"حذف",up:"أعلى",down:"أسفل",role:"المسمى",org:"الشركة",from:"من",to:"إلى",desc:"التفاصيل (نقطة في كل سطر)",degree:"الدرجة",school:"الجامعة / المدرسة",pdfhint:"في نافذة الطباعة اختاري \"حفظ كـ PDF\".",confirm:"مسح كل البيانات؟",tpl:["حديث","شريط جانبي","كلاسيكي"],sec:{summary:"نبذة",experience:"الخبرات",education:"التعليم",skills:"المهارات",languages:"اللغات"}}};
+const KEY="cvbuilder.v1";
+const blank={tpl:0,color:"#1f6feb",font:"Arial,Helvetica,sans-serif",dir:"ltr",size:"10.5",ui:"en",name:"",jobtitle:"",email:"",phone:"",location:"",link:"",summary:"",skills:"",langs:"",exp:[],edu:[]};
+let S;try{S=Object.assign({},blank,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){S=Object.assign({},blank)}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");setTimeout(()=>t.classList.remove("on"),2500)}
+function applyUI(){const t=T[S.ui];document.documentElement.lang=S.ui;document.documentElement.dir=S.ui==="ar"?"rtl":"ltr";
+ document.querySelectorAll("[data-i]").forEach(e=>e.textContent=t[e.dataset.i]);$("lang").textContent=S.ui==="ar"?"English":"العربية";
+ $("tpls").innerHTML=t.tpl.map((n,i)=>`<button class="btn ${S.tpl==i?"on":""}" data-t="${i}">${n}</button>`).join("");
+ renderLists();}
+function entryHTML(kind,i,e){const t=T[S.ui];
+ const f1=kind==="exp"?["role","org"]:["degree","school"];
+ return `<div class="item" data-k="${kind}" data-n="${i}">
+ <div class="row2"><div><label>${t[f1[0]]}</label><input type="text" data-f="a" value="${esc(e.a)}"></div>
+ <div><label>${t[f1[1]]}</label><input type="text" data-f="b" value="${esc(e.b)}"></div></div>
+ <div class="row2"><div><label>${t.from}</label><input type="text" data-f="from" value="${esc(e.from)}"></div>
+ <div><label>${t.to}</label><input type="text" data-f="to" value="${esc(e.to)}"></div></div>
+ <label>${t.desc}</label><textarea data-f="d">${esc(e.d)}</textarea>
+ <div class="tools"><button class="btn small" data-mv="-1">${t.up}</button><button class="btn small" data-mv="1">${t.down}</button><button class="btn small" data-rm>${t.remove}</button></div></div>`}
+function renderLists(){["exp","edu"].forEach(k=>$(k).innerHTML=S[k].map((e,i)=>entryHTML(k,i,e)).join(""))}
+function entries(kind){return S[kind].filter(e=>e.a||e.b||e.d).map(e=>{
+ const bl=(e.d||"").split("\n").map(x=>x.trim()).filter(Boolean);
+ const date=[e.from,e.to].filter(Boolean).join(" - ");
+ return `<div class="e"><div class="h"><span>${esc(e.a)}</span><span class="d">${esc(date)}</span></div><div class="s">${esc(e.b)}</div>${bl.length?"<ul>"+bl.map(x=>`<li>${esc(x)}</li>`).join("")+"</ul>":""}</div>`}).join("")}
+function render(){
+ const L=T[S.dir==="rtl"?"ar":"en"].sec;const pg=$("page");
+ pg.className="t-"+["modern","side","classic"][S.tpl];pg.dir=S.dir;pg.style.fontSize=S.size+"pt";
+ document.documentElement.style.setProperty("--accent",S.color);document.documentElement.style.setProperty("--cvfont",S.font);
+ const sk=S.skills.split(/[,،\n]/).map(x=>x.trim()).filter(Boolean),lg=S.langs.split(/[,،\n]/).map(x=>x.trim()).filter(Boolean);
+ const contact=[S.email,S.phone,S.location,S.link].filter(Boolean).map(esc).join(" &nbsp;|&nbsp; ");
+ const head=`<h1>${esc(S.name)}</h1><div class="title">${esc(S.jobtitle)}</div><div class="contact">${contact}</div>`;
+ const sec=(k,body)=>body?`<div class="sec"><h3>${L[k]}</h3>${body}</div>`:"";
+ const sum=S.summary?`<p>${esc(S.summary).replace(/\n/g,"<br>")}</p>`:"";
+ const skh=sk.length?`<div class="skills">${sk.map(x=>`<span>${esc(x)}</span>`).join("")}</div>`:"";
+ const lgh=lg.length?`<div class="skills">${lg.map(x=>`<span>${esc(x)}</span>`).join("")}</div>`:"";
+ if(S.tpl==1){const side=[S.email,S.phone,S.location,S.link].filter(Boolean).map(x=>`<div style="margin:3px 0;word-break:break-word">${esc(x)}</div>`).join("");
+  pg.innerHTML=`<div class="cv"><div class="l"><h1>${esc(S.name)}</h1><div class="title">${esc(S.jobtitle)}</div><div class="contact">${side}</div>${sec("skills",skh)}${sec("languages",lgh)}</div><div class="r">${sec("summary",sum)}${sec("experience",entries("exp"))}${sec("education",entries("edu"))}</div></div>`}
+ else pg.innerHTML=`<div class="cv"><div class="top">${head}</div>${sec("summary",sum)}${sec("experience",entries("exp"))}${sec("education",entries("edu"))}${sec("skills",skh)}${sec("languages",lgh)}</div>`;
+ document.title=(S.name?S.name+" - CV":"CV Builder");
+}
+function sync(){["name","jobtitle","email","phone","location","link","summary","skills","langs"].forEach(k=>$(k).value=S[k]);$("color").value=S.color;$("font").value=S.font;$("cvdir").value=S.dir;$("size").value=S.size}
+["name","jobtitle","email","phone","location","link","summary","skills","langs"].forEach(k=>$(k).addEventListener("input",e=>{S[k]=e.target.value;save();render()}));
+$("color").oninput=e=>{S.color=e.target.value;save();render()};
+$("font").onchange=e=>{S.font=e.target.value;save();render()};
+$("cvdir").onchange=e=>{S.dir=e.target.value;save();render()};
+$("size").onchange=e=>{S.size=e.target.value;save();render()};
+$("tpls").onclick=e=>{const b=e.target.closest("[data-t]");if(b){S.tpl=+b.dataset.t;save();applyUI();render()}};
+$("lang").onclick=()=>{S.ui=S.ui==="ar"?"en":"ar";save();applyUI()};
+document.querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>{S[b.dataset.add].push({a:"",b:"",from:"",to:"",d:""});save();renderLists();render()});
+document.getElementById("form").addEventListener("input",e=>{const it=e.target.closest(".item");if(!it||!e.target.dataset.f)return;S[it.dataset.k][+it.dataset.n][e.target.dataset.f]=e.target.value;save();render()});
+document.getElementById("form").addEventListener("click",e=>{const it=e.target.closest(".item");if(!it)return;const arr=S[it.dataset.k],n=+it.dataset.n;
+ if(e.target.dataset.rm!==undefined){arr.splice(n,1)}else if(e.target.dataset.mv){const m=n+ +e.target.dataset.mv;if(m<0||m>=arr.length)return;[arr[n],arr[m]]=[arr[m],arr[n]]}else return;save();renderLists();render()});
+$("pdf").onclick=()=>{toast(T[S.ui].pdfhint);setTimeout(()=>window.print(),400)};
+$("export").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:"application/json"}));a.download="cv-data.json";a.click()};
+$("import").onclick=()=>$("file").click();
+$("file").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{S=Object.assign({},blank,JSON.parse(r.result));save();sync();applyUI();render()}catch(x){toast("Invalid file")}};r.readAsText(f)};
+$("clear").onclick=()=>{if(confirm(T[S.ui].confirm)){S=Object.assign({},blank,{ui:S.ui});save();sync();applyUI();render()}};
+$("sample").onclick=()=>{Object.assign(S,{name:"Sara Ahmed",jobtitle:"Marketing Specialist",email:"sara@example.com",phone:"+20 100 000 0000",location:"Cairo, Egypt",link:"linkedin.com/in/sara",summary:"Marketing specialist with 5 years of experience in digital campaigns, content and analytics.",skills:"SEO, Google Analytics, Content Writing, Canva, Excel",langs:"Arabic (native), English (fluent)",exp:[{a:"Senior Marketing Specialist",b:"Nile Digital",from:"2022",to:"Present",d:"Led campaigns that grew leads by 40%\nManaged a monthly ad budget of 200k EGP"},{a:"Marketing Executive",b:"Delta Co.",from:"2019",to:"2022",d:"Wrote and scheduled social media content\nReported weekly performance to management"}],edu:[{a:"BA Business Administration",b:"Cairo University",from:"2015",to:"2019",d:""}]});save();sync();applyUI();render()};
+sync();applyUI();render();
+</script>
+</body>
+</html>

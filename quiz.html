@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Quiz Platform | منصة الاختبارات</title>
+<style>*{box-sizing:border-box}
+:root{--ac:#1f6feb;--bd:#dde1e6;--mut:#667}
+body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;background:#f1f3f6;color:#1b1f24;font-size:15px}
+header{background:#fff;border-bottom:1px solid var(--bd);padding:10px 16px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;position:sticky;top:0;z-index:5}
+header h1{font-size:18px;margin:0;flex:1;min-width:140px}
+.btn{font:inherit;border:1px solid #c5ccd4;background:#fff;border-radius:8px;padding:7px 12px;cursor:pointer;color:inherit}
+.btn.primary{background:var(--ac);border-color:var(--ac);color:#fff}
+.btn.danger{color:#b42318;border-color:#e4b1ac}
+.btn.s{padding:3px 8px;font-size:13px}
+.btn:disabled{opacity:.45}
+nav.tabs{display:flex;gap:6px;overflow-x:auto;padding:10px 16px 0;max-width:1200px;margin:auto}
+nav.tabs button{font:inherit;border:0;background:#e3e7ec;padding:8px 14px;border-radius:8px 8px 0 0;cursor:pointer;white-space:nowrap}
+nav.tabs button.on{background:#fff;font-weight:600;box-shadow:0 -2px 0 var(--ac) inset}
+main{max-width:1200px;margin:auto;padding:0 16px 40px}
+.panel{background:#fff;border:1px solid var(--bd);border-radius:0 12px 12px 12px;padding:14px;min-height:300px}
+.card{background:#fff;border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:12px}
+.grid{display:grid;gap:12px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.stat{background:#f6f8fa;border:1px solid var(--bd);border-radius:10px;padding:10px 12px}
+.stat .l{font-size:12px;color:var(--mut)}.stat .v{font-size:20px;font-weight:700;margin-top:2px}
+.pos{color:#117a3d}.neg{color:#b42318}.warn{color:#b26a00}
+label{display:block;font-size:12px;color:#555;margin:8px 0 3px}
+input,select,textarea{font:inherit;width:100%;padding:7px 8px;border:1px solid #c5ccd4;border-radius:8px;background:#fff;color:inherit}
+input[type=checkbox],input[type=radio]{width:auto}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}
+.row>*{flex:1;min-width:110px}
+.row>.btn{flex:0 0 auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:7px 8px;border-bottom:1px solid #edf0f3;text-align:start;vertical-align:top}
+th{font-size:12px;color:var(--mut);font-weight:600}
+.tw{overflow-x:auto}
+h2{font-size:16px;margin:0 0 10px}h3{font-size:14px;margin:14px 0 8px}
+.bar{height:10px;background:#e8ebef;border-radius:6px;overflow:hidden}.bar>i{display:block;height:100%;background:var(--ac)}
+.bar.over>i{background:#d92d20}.bar.near>i{background:#f79009}
+.muted{color:var(--mut);font-size:13px}
+.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:8px 14px;border-radius:8px;opacity:0;transition:.3s;pointer-events:none;z-index:50}
+.toast.on{opacity:1}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;background:#e8f0fe;color:#1a56c4}
+dialog{border:1px solid var(--bd);border-radius:12px;max-width:520px;width:92%;padding:16px}
+dialog::backdrop{background:rgba(0,0,0,.4)}
+@media print{header,nav.tabs,.noprint{display:none!important}body{background:#fff}.panel{border:0}}
+</style></head><body>
+<header><h1 id="ttl"></h1><span id="hdr"></span><button class="btn" id="langb"></button></header>
+<nav class="tabs" id="tabs"></nav><main><div class="panel" id="view"></div></main>
+<script>
+const APP="quiz";
+const DICT={en:{title:"Quiz Platform",take:"Take a quiz",manage:"Lessons & questions",reports:"Reports",data:"Backup",lesson:"Lesson",lessons:"Lessons",all:"All lessons",addLesson:"Add lesson",lessonName:"Lesson name",lessonText:"Lesson notes (optional)",question:"Question",mc:"Multiple choice",tf:"True / False",type:"Type",options:"Options (one per line)",correct:"Correct answer",points:"Points",expl:"Explanation (optional)",addQ:"Add question",saveQ:"Save question",cancel:"Cancel",edit:"Edit",del:"Delete",none:"Nothing here yet",numQ:"Number of questions",timer:"Timer (minutes, 0 = none)",start:"Start quiz",shuffle:"Shuffle questions",next:"Next",prev:"Previous",finish:"Finish",score:"Score",time:"Time",timeUp:"Time is up!",answered:"answered",yourAns:"Your answer",corrAns:"Correct answer",right:"Correct",wrong:"Wrong",skipped:"Not answered",again:"Try again",attempts:"Attempts",avg:"Average",best:"Best",date:"Date",percent:"Percent",perLesson:"Average by lesson",true:"True",false:"False",needQ:"Add at least one question first",confirm:"Delete?",export:"Export questions (CSV)",import:"Import questions (CSV)",backup:"Backup (JSON)",restore:"Restore backup",imported:"Imported",badfile:"Could not read the file",csvHint:"CSV columns: lesson, type (mc/tf), question, option1|option2|option3|option4, correct (number for mc, true/false for tf), points, explanation",clearRes:"Clear results",showCorrect:"Show correct answers after finishing",fillOpts:"A multiple choice question needs 2 or more options and a correct one",qtext:"Write the question",sec:"s",min:"min",left:"Time left",pickLesson:"Add a lesson first",review:"Review",retake:"Retake",ofN:"of"},
+ar:{title:"منصة الاختبارات",take:"ابدأ اختبار",manage:"الدروس والأسئلة",reports:"التقارير",data:"نسخة احتياطية",lesson:"الدرس",lessons:"الدروس",all:"كل الدروس",addLesson:"إضافة درس",lessonName:"اسم الدرس",lessonText:"ملاحظات الدرس (اختياري)",question:"السؤال",mc:"اختيار من متعدد",tf:"صح / خطأ",type:"النوع",options:"الاختيارات (اختيار في كل سطر)",correct:"الإجابة الصحيحة",points:"الدرجة",expl:"شرح (اختياري)",addQ:"إضافة سؤال",saveQ:"حفظ السؤال",cancel:"إلغاء",edit:"تعديل",del:"حذف",none:"لا يوجد شيء بعد",numQ:"عدد الأسئلة",timer:"المؤقت (دقائق، 0 = بدون)",start:"ابدأ الاختبار",shuffle:"ترتيب عشوائي للأسئلة",next:"التالي",prev:"السابق",finish:"إنهاء",score:"النتيجة",time:"الوقت",timeUp:"انتهى الوقت!",answered:"تمت الإجابة",yourAns:"إجابتك",corrAns:"الإجابة الصحيحة",right:"صحيحة",wrong:"خاطئة",skipped:"بدون إجابة",again:"حاولي مرة أخرى",attempts:"المحاولات",avg:"المتوسط",best:"الأفضل",date:"التاريخ",percent:"النسبة",perLesson:"المتوسط لكل درس",true:"صح",false:"خطأ",needQ:"أضيفي سؤالا أولا",confirm:"حذف؟",export:"تصدير الأسئلة (CSV)",import:"استيراد أسئلة (CSV)",backup:"نسخة احتياطية (JSON)",restore:"استرجاع نسخة",imported:"تم الاستيراد",badfile:"تعذر قراءة الملف",csvHint:"أعمدة CSV: الدرس، النوع (mc/tf)، السؤال، اختيار1|اختيار2|اختيار3|اختيار4، الصحيح (رقم للاختيار، true/false للصح والخطأ)، الدرجة، الشرح",clearRes:"مسح النتائج",showCorrect:"إظهار الإجابات الصحيحة بعد الانتهاء",fillOpts:"سؤال الاختيار من متعدد يحتاج اختيارين أو أكثر وإجابة صحيحة",qtext:"اكتبي السؤال",sec:"ث",min:"د",left:"الوقت المتبقي",pickLesson:"أضيفي درسا أولا",review:"المراجعة",retake:"إعادة",ofN:"من"}};
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const num=v=>{v=parseFloat(String(v).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(",","."));return isFinite(v)?v:0};
+let ui=(()=>{try{return localStorage.getItem(APP+".ui")||"en"}catch(e){return"en"}})();
+let DB;
+function loadDB(def){try{DB=Object.assign({},def,JSON.parse(localStorage.getItem(APP+".db")||"{}"))}catch(e){DB=JSON.parse(JSON.stringify(def))}}
+function saveDB(){try{localStorage.setItem(APP+".db",JSON.stringify(DB))}catch(e){toast("Storage full / blocked")}}
+function t(k){return(DICT[ui]&&DICT[ui][k])??DICT.en[k]??k}
+function toast(m){let e=$("toast");if(!e){e=document.createElement("div");e.id="toast";e.className="toast";document.body.appendChild(e)}e.textContent=m;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),2500)}
+function dlBlob(blob,name){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove()}
+function csvCell(v){v=String(v??"");return/[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
+function toCSV(rows){return"\ufeff"+rows.map(r=>r.map(csvCell).join(",")).join("\r\n")}
+function parseCSV(text){text=text.replace(/^\ufeff/,"");const rows=[];let row=[],cell="",q=false;
+ const sep=(text.split("\n")[0].match(/;/g)||[]).length>(text.split("\n")[0].match(/,/g)||[]).length?";":",";
+ for(let i=0;i<text.length;i++){const c=text[i];
+  if(q){if(c=='"'){if(text[i+1]=='"'){cell+='"';i++}else q=false}else cell+=c}
+  else if(c=='"')q=true;else if(c===sep){row.push(cell);cell=""}
+  else if(c=="\n"||c=="\r"){if(c=="\r"&&text[i+1]=="\n")i++;row.push(cell);if(row.some(x=>x!==""))rows.push(row);row=[];cell=""}
+  else cell+=c}
+ if(cell!==""||row.length){row.push(cell);if(row.some(x=>x!==""))rows.push(row)}return rows}
+function pickFile(accept,cb){const i=document.createElement("input");i.type="file";i.accept=accept;i.onchange=()=>{const f=i.files[0];if(!f)return;const r=new FileReader();r.onload=()=>cb(r.result,f);r.readAsText(f)};i.click()}
+function exportJSON(name){dlBlob(new Blob([JSON.stringify(DB,null,1)],{type:"application/json"}),name)}
+function importJSON(){pickFile(".json",txt=>{try{const o=JSON.parse(txt);if(typeof o!=="object"||!o)throw 0;DB=Object.assign({},DB,o);saveDB();render();toast(t("imported"))}catch(e){toast(t("badfile"))}})}
+function setUI(l){ui=l;try{localStorage.setItem(APP+".ui",ui)}catch(e){}document.documentElement.lang=ui;document.documentElement.dir=ui==="ar"?"rtl":"ltr";render()}
+function money(v,cur){const c=cur||(DB&&DB.currency)||"";return(Math.round(v*100)/100).toLocaleString("en-US",{minimumFractionDigits:0,maximumFractionDigits:2})+(c?" "+c:"")}
+const COLORS=["#1f6feb","#d92d20","#12b76a","#f79009","#7a5af8","#06aed4","#e31b54","#667085","#ee46bc","#4ca30d"];
+function pie(canvas,items){const c=canvas,g=c.getContext("2d"),W=c.width=c.clientWidth*2||600,H=c.height=320;g.clearRect(0,0,W,H);const tot=items.reduce((a,b)=>a+b.v,0);
+ if(!tot){g.fillStyle="#999";g.font="26px sans-serif";g.textAlign="center";g.fillText("—",W/2,H/2);return}
+ let a=-Math.PI/2;const r=Math.min(H/2-10,W/4);const cx=r+10,cy=H/2;
+ items.forEach((it,i)=>{const d=it.v/tot*Math.PI*2;g.beginPath();g.moveTo(cx,cy);g.arc(cx,cy,r,a,a+d);g.fillStyle=COLORS[i%COLORS.length];g.fill();a+=d});
+ g.font="24px sans-serif";g.textAlign="left";items.slice(0,9).forEach((it,i)=>{const y=30+i*32;g.fillStyle=COLORS[i%COLORS.length];g.fillRect(cx*2+20,y-16,20,20);g.fillStyle="#222";g.fillText(it.l.slice(0,16)+" "+Math.round(it.v/tot*100)+"%",cx*2+50,y)})}
+function bars(canvas,labels,series){const c=canvas,g=c.getContext("2d"),W=c.width=c.clientWidth*2||600,H=c.height=320;g.clearRect(0,0,W,H);
+ const mx=Math.max(1,...series.flatMap(s=>s.d));const n=labels.length,gw=(W-60)/n;
+ g.font="22px sans-serif";g.textAlign="center";
+ labels.forEach((l,i)=>{g.fillStyle="#555";g.fillText(l,60+gw*i+gw/2,H-6);series.forEach((s,k)=>{const bw=gw/(series.length+1),h=(H-50)*s.d[i]/mx;g.fillStyle=s.c;g.fillRect(60+gw*i+bw/2+k*bw,H-30-h,bw*.9,h)})});
+ g.fillStyle="#888";g.textAlign="right";g.fillText(Math.round(mx),52,26)}
+
+
+loadDB({lessons:[],qs:[],results:[]});
+let tab="take",editQ=null,qz=null,lastRes=null,cfg={lesson:"all",n:10,min:0,shuffle:true};
+const TABS=["take","manage","reports","data"];
+const lname=id=>(DB.lessons.find(l=>l.id===id)||{n:"-"}).n;
+function render(){
+ $("ttl").textContent=t("title");$("langb").textContent=ui==="ar"?"English":"العربية";$("langb").onclick=()=>setUI(ui==="ar"?"en":"ar");
+ $("tabs").innerHTML=TABS.map(k=>`<button class="${k===tab?"on":""}" data-t="${k}">${t(k)}</button>`).join("");
+ $("tabs").onclick=e=>{const b=e.target.closest("[data-t]");if(b){if(qz&&!confirm(t("confirm")))return;stopTimer();qz=null;lastRes=null;tab=b.dataset.t;render()}};
+ $("view").innerHTML=({take:takeV,manage:manageV,reports:reportsV,data:dataV}[tab])();if(after[tab])after[tab]();}
+const after={};
+let timer=null;function stopTimer(){clearInterval(timer);timer=null}
+function takeV(){
+ if(lastRes)return resultV();
+ if(qz)return quizV();
+ const opts=`<option value="all">${t("all")}</option>`+DB.lessons.map(l=>`<option value="${l.id}" ${cfg.lesson===l.id?"selected":""}>${esc(l.n)} (${DB.qs.filter(q=>q.l===l.id).length})</option>`).join("");
+ return`<h2>${t("take")}</h2><div class="grid g2"><div><label>${t("lesson")}</label><select id="cl">${opts}</select></div><div><label>${t("numQ")}</label><input id="cn" type="number" min="1" value="${cfg.n}"></div><div><label>${t("timer")}</label><input id="cm" type="number" min="0" value="${cfg.min}"></div><div><label>&nbsp;</label><label style="display:flex;gap:6px;align-items:center;font-size:14px;color:#222"><input type="checkbox" id="cs" ${cfg.shuffle?"checked":""}>${t("shuffle")}</label></div></div><p><button class="btn primary" id="go">${t("start")}</button></p>`}
+after.take=()=>{if(qz){bindQuiz();return}if(lastRes){const b=$("again");if(b)b.onclick=()=>{lastRes=null;render()};return}
+ $("go").onclick=()=>{cfg.lesson=$("cl").value;cfg.n=Math.max(1,num($("cn").value)||10);cfg.min=Math.max(0,num($("cm").value));cfg.shuffle=$("cs").checked;
+  let pool=DB.qs.filter(q=>cfg.lesson==="all"||q.l===cfg.lesson);if(!pool.length){toast(t("needQ"));return}
+  if(cfg.shuffle)pool=pool.map(q=>[Math.random(),q]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);pool=pool.slice(0,cfg.n);
+  qz={qs:pool,i:0,ans:{},start:Date.now(),end:cfg.min?Date.now()+cfg.min*60000:0};render();startTimer()}};
+function startTimer(){stopTimer();if(!qz||!qz.end)return;timer=setInterval(()=>{const e=$("tm");const left=Math.max(0,qz.end-Date.now());if(e)e.textContent=Math.floor(left/60000)+":"+String(Math.floor(left/1000)%60).padStart(2,"0");if(left<=0){toast(t("timeUp"));finish()}},500)}
+function quizV(){const q=qz.qs[qz.i];const a=qz.ans[q.id];
+ const opts=q.ty==="tf"?[[ "true",t("true")],["false",t("false")]]:q.o.map((o,i)=>[String(i),o]);
+ return`<div class="row" style="justify-content:space-between;align-items:center"><b>${qz.i+1} ${t("ofN")} ${qz.qs.length}</b><span class="tag">${Object.keys(qz.ans).length} ${t("answered")}</span>${qz.end?`<span class="tag">${t("left")}: <b id="tm"></b></span>`:""}</div><div class="bar" style="margin:8px 0"><i style="width:${(qz.i+1)/qz.qs.length*100}%"></i></div>
+ <h2 style="margin-top:14px">${esc(q.q)}</h2><div id="opts">${opts.map(([v,l])=>`<label style="display:flex;gap:10px;align-items:center;border:1px solid ${a===v?"var(--ac)":"#dde1e6"};background:${a===v?"#eaf2ff":"#fff"};border-radius:10px;padding:10px;margin:6px 0;font-size:15px;color:#111;cursor:pointer"><input type="radio" name="o" value="${v}" ${a===v?"checked":""}>${esc(l)}</label>`).join("")}</div>
+ <div class="row" style="margin-top:12px"><button class="btn" id="pv" ${qz.i===0?"disabled":""}>${t("prev")}</button>${qz.i<qz.qs.length-1?`<button class="btn primary" id="nx">${t("next")}</button>`:""}<button class="btn ${qz.i===qz.qs.length-1?"primary":""}" id="fin">${t("finish")}</button></div>`}
+function bindQuiz(){document.querySelectorAll('input[name=o]').forEach(i=>i.onchange=()=>{qz.ans[qz.qs[qz.i].id]=i.value;render();startTimerKeep()});
+ $("pv").onclick=()=>{qz.i--;render()};if($("nx"))$("nx").onclick=()=>{qz.i++;render()};$("fin").onclick=finish;
+ if(qz.end&&$("tm")){const left=Math.max(0,qz.end-Date.now());$("tm").textContent=Math.floor(left/60000)+":"+String(Math.floor(left/1000)%60).padStart(2,"0")}}
+function startTimerKeep(){}
+function finish(){if(!qz)return;stopTimer();let sc=0,mx=0;const det=qz.qs.map(q=>{const a=qz.ans[q.id];const ok=q.ty==="tf"?a===String(q.c):a===String(q.c);mx+=q.p;if(a!==undefined&&ok)sc+=q.p;return{q,a,ok:a!==undefined&&ok}});
+ lastRes={sc,mx,det,secs:Math.round((Date.now()-qz.start)/1000),lesson:cfg.lesson};
+ DB.results.push({d:new Date().toISOString(),l:cfg.lesson==="all"?"":cfg.lesson,sc,mx,secs:lastRes.secs,n:qz.qs.length,ok:det.filter(x=>x.ok).length});saveDB();qz=null;render()}
+function ansLabel(q,v){if(v===undefined)return t("skipped");return q.ty==="tf"?t(v):q.o[+v]}
+function resultV(){const r=lastRes,p=r.mx?Math.round(r.sc/r.mx*100):0;
+ return`<h2>${t("score")}: ${r.sc} / ${r.mx} (${p}%)</h2><p class="muted">${t("time")}: ${Math.floor(r.secs/60)}:${String(r.secs%60).padStart(2,"0")}</p><div class="bar ${p<50?"over":""}" style="margin:8px 0 16px"><i style="width:${p}%"></i></div><h3>${t("review")}</h3>`+r.det.map((d,i)=>`<div class="card" style="border-inline-start:5px solid ${d.ok?"#12b76a":"#d92d20"}"><b>${i+1}. ${esc(d.q.q)}</b><div style="margin-top:6px">${t("yourAns")}: <span class="${d.ok?"pos":"neg"}">${esc(ansLabel(d.q,d.a))}</span></div>${d.ok?"":`<div>${t("corrAns")}: <b class="pos">${esc(ansLabel(d.q,String(d.q.c)))}</b></div>`}${d.q.x?`<div class="muted" style="margin-top:4px">${esc(d.q.x)}</div>`:""}</div>`).join("")+`<button class="btn primary" id="again">${t("again")}</button>`}
+function manageV(){
+ const lessons=DB.lessons.map(l=>`<div class="row" style="margin:6px 0" data-l="${l.id}"><div style="flex:2"><input data-f="n" value="${esc(l.n)}"></div><span class="tag">${DB.qs.filter(q=>q.l===l.id).length}</span><button class="btn s danger" data-dl>${t("del")}</button></div>`).join("");
+ const e=editQ&&(editQ==="new"?{ty:"mc",q:"",o:["","","",""],c:0,p:1,x:"",l:DB.lessons[0]&&DB.lessons[0].id}:DB.qs.find(q=>q.id===editQ));
+ const form=e?`<div class="card"><div class="grid g2"><div><label>${t("lesson")}</label><select id="ql">${DB.lessons.map(l=>`<option value="${l.id}" ${l.id===e.l?"selected":""}>${esc(l.n)}</option>`).join("")}</select></div><div><label>${t("type")}</label><select id="qt"><option value="mc" ${e.ty==="mc"?"selected":""}>${t("mc")}</option><option value="tf" ${e.ty==="tf"?"selected":""}>${t("tf")}</option></select></div></div>
+ <label>${t("question")}</label><textarea id="qq" rows="2">${esc(e.q)}</textarea>
+ <div id="mcb" ${e.ty==="tf"?"hidden":""}><label>${t("options")}</label><textarea id="qo" rows="5">${esc((e.o||[]).join("\n"))}</textarea><label>${t("correct")} (#)</label><input id="qcm" type="number" min="1" value="${e.ty==="mc"?(+e.c)+1:1}"></div>
+ <div id="tfb" ${e.ty==="mc"?"hidden":""}><label>${t("correct")}</label><select id="qct"><option value="true" ${String(e.c)==="true"?"selected":""}>${t("true")}</option><option value="false" ${String(e.c)==="false"?"selected":""}>${t("false")}</option></select></div>
+ <div class="grid g2"><div><label>${t("points")}</label><input id="qp" type="number" min="1" value="${e.p}"></div></div><label>${t("expl")}</label><input id="qx" value="${esc(e.x||"")}">
+ <div class="row" style="margin-top:10px"><button class="btn primary" id="qs">${t("saveQ")}</button><button class="btn" id="qc">${t("cancel")}</button></div></div>`:"";
+ const list=DB.qs.map((q,i)=>`<tr><td>${i+1}</td><td>${esc(q.q)}<div class="muted">${esc(lname(q.l))} · ${t(q.ty)} · ${q.p}</div></td><td style="white-space:nowrap"><button class="btn s" data-eq="${q.id}">${t("edit")}</button> <button class="btn s danger" data-dq="${q.id}">${t("del")}</button></td></tr>`).join("");
+ return`<h2>${t("lessons")}</h2>${lessons}<div class="row"><div style="flex:2"><input id="nl" placeholder="${t("lessonName")}"></div><button class="btn primary" id="al">${t("addLesson")}</button></div>
+ <h2 style="margin-top:20px">${t("question")} (${DB.qs.length})</h2>${DB.lessons.length?(e?"":`<button class="btn primary" id="aq">${t("addQ")}</button>`):`<p class="muted">${t("pickLesson")}</p>`}${form}<div class="tw" style="margin-top:10px"><table>${list||`<tr><td class="muted">${t("none")}</td></tr>`}</table></div>`}
+after.manage=()=>{
+ $("al").onclick=()=>{const n=$("nl").value.trim();if(!n)return;DB.lessons.push({id:uid(),n});saveDB();render()};
+ document.querySelectorAll("[data-l] input").forEach(i=>i.onchange=()=>{DB.lessons.find(l=>l.id===i.closest("[data-l]").dataset.l).n=i.value.trim()||"-";saveDB()});
+ document.querySelectorAll("[data-dl]").forEach(b=>b.onclick=()=>{const id=b.closest("[data-l]").dataset.l;if(DB.qs.some(q=>q.l===id)){toast(t("confirm")+" (+Q)");if(!confirm(t("confirm")))return;DB.qs=DB.qs.filter(q=>q.l!==id)}else if(!confirm(t("confirm")))return;DB.lessons=DB.lessons.filter(l=>l.id!==id);saveDB();render()});
+ if($("aq"))$("aq").onclick=()=>{editQ="new";render()};
+ document.querySelectorAll("[data-eq]").forEach(b=>b.onclick=()=>{editQ=b.dataset.eq;render()});
+ document.querySelectorAll("[data-dq]").forEach(b=>b.onclick=()=>{if(confirm(t("confirm"))){DB.qs=DB.qs.filter(q=>q.id!==b.dataset.dq);saveDB();render()}});
+ if($("qt"))$("qt").onchange=()=>{const tf=$("qt").value==="tf";$("mcb").hidden=tf;$("tfb").hidden=!tf};
+ if($("qc"))$("qc").onclick=()=>{editQ=null;render()};
+ if($("qs"))$("qs").onclick=()=>{const ty=$("qt").value,q=$("qq").value.trim();if(!q){toast(t("qtext"));return}
+  const o={id:editQ==="new"?uid():editQ,l:$("ql").value,ty,q,p:Math.max(1,num($("qp").value)||1),x:$("qx").value.trim()};
+  if(ty==="mc"){o.o=$("qo").value.split("\n").map(x=>x.trim()).filter(Boolean);o.c=Math.round(num($("qcm").value))-1;if(o.o.length<2||o.c<0||o.c>=o.o.length){toast(t("fillOpts"));return}}else o.c=$("qct").value;
+  if(editQ==="new")DB.qs.push(o);else DB.qs=DB.qs.map(x=>x.id===o.id?o:x);editQ=null;saveDB();render()}};
+function reportsV(){const R=DB.results;if(!R.length)return`<p class="muted">${t("none")}</p>`;
+ const pc=r=>r.mx?r.sc/r.mx*100:0,avg=R.reduce((a,r)=>a+pc(r),0)/R.length,best=Math.max(...R.map(pc));
+ const byl={};R.forEach(r=>{const k=r.l||"";(byl[k]=byl[k]||[]).push(pc(r))});
+ return`<div class="grid g4"><div class="stat"><div class="l">${t("attempts")}</div><div class="v">${R.length}</div></div><div class="stat"><div class="l">${t("avg")}</div><div class="v">${Math.round(avg)}%</div></div><div class="stat"><div class="l">${t("best")}</div><div class="v">${Math.round(best)}%</div></div></div>
+ <h3>${t("perLesson")}</h3>${Object.entries(byl).map(([k,v])=>{const a=v.reduce((x,y)=>x+y,0)/v.length;return`<div style="margin:6px 0"><div class="row" style="justify-content:space-between"><span>${k?esc(lname(k)):t("all")} (${v.length})</span><span>${Math.round(a)}%</span></div><div class="bar ${a<50?"over":""}"><i style="width:${a}%"></i></div></div>`}).join("")}
+ <h3>${t("attempts")}</h3><div class="tw"><table><tr><th>${t("date")}</th><th>${t("lesson")}</th><th>${t("score")}</th><th>${t("percent")}</th><th>${t("time")}</th></tr>${R.slice().reverse().map(r=>`<tr><td>${r.d.slice(0,16).replace("T"," ")}</td><td>${r.l?esc(lname(r.l)):t("all")}</td><td>${r.sc}/${r.mx}</td><td>${Math.round(pc(r))}%</td><td>${Math.floor(r.secs/60)}:${String(r.secs%60).padStart(2,"0")}</td></tr>`).join("")}</table></div><p><button class="btn danger" id="cr">${t("clearRes")}</button></p>`}
+after.reports=()=>{if($("cr"))$("cr").onclick=()=>{if(confirm(t("confirm"))){DB.results=[];saveDB();render()}}};
+function dataV(){return`<div class="row"><button class="btn" id="xq">${t("export")}</button><button class="btn" id="iq">${t("import")}</button></div><p class="muted">${t("csvHint")}</p><div class="row"><button class="btn" id="bk">${t("backup")}</button><button class="btn" id="rs">${t("restore")}</button></div>`}
+after.data=()=>{$("xq").onclick=()=>dlBlob(new Blob([toCSV([["lesson","type","question","options","correct","points","explanation"],...DB.qs.map(q=>[lname(q.l),q.ty,q.q,q.ty==="mc"?q.o.join("|"):"",q.ty==="mc"?q.c+1:q.c,q.p,q.x||""])])],{type:"text/csv"}),"questions.csv");
+ $("iq").onclick=()=>pickFile(".csv,text/csv",txt=>{const rows=parseCSV(txt);let n=0;rows.forEach((r,i)=>{if(i===0&&/^lesson|الدرس/i.test(r[0]))return;if(r.length<5||!r[2])return;let l=DB.lessons.find(x=>x.n===r[0]);if(!l){l={id:uid(),n:r[0]||"General"};DB.lessons.push(l)}const ty=/tf/i.test(r[1])?"tf":"mc";const o={id:uid(),l:l.id,ty,q:r[2],p:Math.max(1,num(r[5])||1),x:r[6]||""};
+  if(ty==="mc"){o.o=String(r[3]).split("|").map(x=>x.trim()).filter(Boolean);o.c=Math.round(num(r[4]))-1;if(o.o.length<2||o.c<0||o.c>=o.o.length)return}else o.c=/true|صح|1/i.test(r[4])?"true":"false";DB.qs.push(o);n++});saveDB();render();toast(n+" ✓")});
+ $("bk").onclick=()=>exportJSON("quiz-backup.json");$("rs").onclick=importJSON};
+window.__T={get DB(){return DB},render,setTab(x){tab=x;render()},get qz(){return qz},get lastRes(){return lastRes}};
+document.documentElement.lang=ui;document.documentElement.dir=ui==="ar"?"rtl":"ltr";render();
+
+</script></body></html>

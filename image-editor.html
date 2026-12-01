@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Image Editor | محرر الصور</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;background:#f1f3f6;color:#1b1f24}
+header{background:#fff;border-bottom:1px solid #dde1e6;padding:10px 16px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+header h1{font-size:18px;margin:0;flex:1}
+.btn{font:inherit;border:1px solid #c5ccd4;background:#fff;border-radius:8px;padding:8px 13px;cursor:pointer}
+.btn.primary{background:#1f6feb;border-color:#1f6feb;color:#fff}
+.btn.s{padding:4px 9px;font-size:13px}
+.btn:disabled{opacity:.45}
+main{display:grid;grid-template-columns:320px 1fr;gap:14px;padding:14px;max-width:1300px;margin:auto}
+@media(max-width:850px){main{grid-template-columns:1fr}}
+.card{background:#fff;border:1px solid #dde1e6;border-radius:12px;padding:14px}
+.card h2{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:#555;margin:14px 0 6px}
+.card h2:first-child{margin-top:0}
+label{display:block;font-size:12px;color:#555;margin:7px 0 3px}
+input[type=text],input[type=number],select{width:100%;padding:7px;border:1px solid #c5ccd4;border-radius:8px;font:inherit}
+input[type=range]{width:100%}
+.r2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.chk{display:flex;gap:6px;align-items:center;font-size:14px;margin-top:6px}
+#stage{background:repeating-conic-gradient(#e6e9ee 0 25%,#f6f7f9 0 50%) 0 0/16px 16px;border-radius:8px;min-height:240px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;padding:8px}
+#view{max-width:100%;max-height:60vh;display:block;touch-action:none}
+#drop{border:2px dashed #9aa5b1;border-radius:12px;padding:18px;text-align:center;background:#fafbfc;margin-bottom:12px}
+#drop.over{background:#e8f0fe;border-color:#1f6feb}
+#list{display:flex;gap:8px;overflow-x:auto;margin:10px 0}
+.th{flex:0 0 auto;width:84px;border:2px solid #dde1e6;border-radius:8px;padding:3px;text-align:center;cursor:pointer;background:#fff;font-size:11px}
+.th.on{border-color:#1f6feb}
+.th img{width:100%;height:60px;object-fit:cover;border-radius:4px;display:block}
+.info{font-size:13px;color:#555;margin-top:8px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+</style>
+</head>
+<body>
+<header><h1 data-i="title">Image Editor</h1><button class="btn" id="lang">العربية</button></header>
+<main>
+<section class="card" id="ctl">
+ <h2 data-i="resize">Resize</h2>
+ <label data-i="rmode">Mode</label>
+ <select id="rmode"><option value="none" data-o="orig">Original size</option><option value="pct" data-o="pct">Percent</option><option value="px" data-o="px">Exact pixels</option><option value="maxw" data-o="maxw">Max width</option></select>
+ <div id="rpct"><label data-i="pct">Percent</label><input type="number" id="pct" value="50" min="1" max="400"></div>
+ <div class="r2" id="rpx"><div><label data-i="w">Width</label><input type="number" id="w" min="1"></div><div><label data-i="h">Height</label><input type="number" id="h" min="1"></div></div>
+ <div class="chk" id="rkeepw"><input type="checkbox" id="keep" checked><label style="margin:0" for="keep" data-i="keep">Keep proportions</label></div>
+ <div id="rmax"><label data-i="maxw">Max width (px)</label><input type="number" id="maxw" value="1080"></div>
+ <h2 data-i="crop">Crop</h2>
+ <div class="bar" style="margin-top:0"><button class="btn s" id="cropStart" data-i="cropStart">Draw crop</button><button class="btn s" id="cropReset" data-i="cropReset">Reset crop</button></div>
+ <label data-i="ratio">Crop ratio</label>
+ <select id="ratio"><option value="0" data-o="free">Free</option><option value="1">1:1</option><option value="1.3333">4:3</option><option value="1.7778">16:9</option><option value="0.8">4:5</option><option value="0.5625">9:16</option></select>
+ <div class="info" data-i="cropHint">Crop applies to the selected image only.</div>
+ <h2 data-i="adjust">Adjust</h2>
+ <label><span data-i="bright">Brightness</span> <b id="bv">100</b>%</label><input type="range" id="bright" min="20" max="200" value="100">
+ <label><span data-i="contrast">Contrast</span> <b id="cv">100</b>%</label><input type="range" id="contrast" min="20" max="200" value="100">
+ <div class="chk"><input type="checkbox" id="gray"><label style="margin:0" for="gray" data-i="gray">Black and white</label></div>
+ <div class="chk"><input type="checkbox" id="rot"><label style="margin:0" for="rot" data-i="rot">Rotate 90° (all)</label></div>
+ <h2 data-i="wm">Watermark</h2>
+ <label data-i="wmtext">Text (empty = none)</label><input type="text" id="wmtext">
+ <div class="r2"><div><label data-i="wmpos">Position</label><select id="wmpos"><option value="br" data-o="br">Bottom right</option><option value="bl" data-o="bl">Bottom left</option><option value="c" data-o="c">Center</option><option value="tr" data-o="tr">Top right</option><option value="tl" data-o="tl">Top left</option><option value="tile" data-o="tile">Tiled</option></select></div>
+ <div><label data-i="wmsize">Size %</label><input type="number" id="wmsize" value="5" min="1" max="30"></div></div>
+ <label><span data-i="wmop">Opacity</span> <b id="ov">50</b>%</label><input type="range" id="wmop" min="5" max="100" value="50">
+ <h2 data-i="out">Output</h2>
+ <div class="r2"><div><label data-i="fmt">Format</label><select id="fmt"><option value="image/jpeg">JPG</option><option value="image/png">PNG</option><option value="image/webp">WebP</option></select></div>
+ <div><label><span data-i="q">Quality</span> <b id="qv">85</b></label><input type="range" id="q" min="10" max="100" value="85"></div></div>
+</section>
+<section>
+ <div id="drop"><div data-i="drop">Drop images here, or</div><br><button class="btn primary" id="pick" data-i="pick">Choose images</button><input type="file" id="file" accept="image/*" multiple hidden><div class="info" data-i="priv">Everything stays in your browser. Nothing is uploaded.</div></div>
+ <div class="card" id="edit" hidden>
+  <div id="list"></div>
+  <div id="stage"><canvas id="view"></canvas></div>
+  <div class="info" id="info"></div>
+  <div class="bar">
+   <button class="btn primary" id="dlOne" data-i="dlOne">Download this image</button>
+   <button class="btn" id="dlAll" data-i="dlAll">Download all (ZIP)</button>
+   <button class="btn" id="rmOne" data-i="rmOne">Remove from list</button>
+  </div>
+ </div>
+</section>
+</main>
+<script>
+const T={en:{title:"Image Editor",resize:"Resize",rmode:"Mode",orig:"Original size",pct:"Percent",px:"Exact pixels",maxw:"Max width",w:"Width",h:"Height",keep:"Keep proportions",crop:"Crop",cropStart:"Draw crop",cropReset:"Reset crop",ratio:"Crop ratio",free:"Free",cropHint:"Crop applies to the selected image only.",adjust:"Adjust",bright:"Brightness",contrast:"Contrast",gray:"Black and white",rot:"Rotate 90° (all)",wm:"Watermark",wmtext:"Text (empty = none)",wmpos:"Position",wmsize:"Size %",wmop:"Opacity",br:"Bottom right",bl:"Bottom left",c:"Center",tr:"Top right",tl:"Top left",tile:"Tiled",out:"Output",fmt:"Format",q:"Quality",drop:"Drop images here, or",pick:"Choose images",priv:"Everything stays in your browser. Nothing is uploaded.",dlOne:"Download this image",dlAll:"Download all (ZIP)",rmOne:"Remove from list",size:"Output size",est:"Estimated file size",orig2:"Original",cropMode:"Drag on the image to choose the crop area, then release.",working:"Working..."},
+ar:{title:"محرر الصور",resize:"تغيير الحجم",rmode:"الوضع",orig:"الحجم الأصلي",pct:"نسبة مئوية",px:"أبعاد محددة",maxw:"أقصى عرض",w:"العرض",h:"الارتفاع",keep:"الحفاظ على النسبة",crop:"القص",cropStart:"ارسمي منطقة القص",cropReset:"إلغاء القص",ratio:"نسبة القص",free:"حرة",cropHint:"القص يطبق على الصورة المحددة فقط.",adjust:"التعديل",bright:"السطوع",contrast:"التباين",gray:"أبيض وأسود",rot:"تدوير 90° (للكل)",wm:"العلامة المائية",wmtext:"النص (فاضي = بدون)",wmpos:"المكان",wmsize:"الحجم %",wmop:"الشفافية",br:"أسفل اليمين",bl:"أسفل اليسار",c:"المنتصف",tr:"أعلى اليمين",tl:"أعلى اليسار",tile:"مكررة",out:"الإخراج",fmt:"الصيغة",q:"الجودة",drop:"اسحبي الصور هنا، أو",pick:"اختاري صور",priv:"كل شيء يتم داخل المتصفح. لا يتم رفع أي شيء.",dlOne:"تحميل هذه الصورة",dlAll:"تحميل الكل (ZIP)",rmOne:"إزالة من القائمة",size:"حجم الإخراج",est:"الحجم التقريبي للملف",orig2:"الأصلية",cropMode:"اسحبي على الصورة لاختيار منطقة القص ثم ارفعي إصبعك.",working:"جاري العمل..."}};
+let ui="en",imgs=[],cur=-1,cropMode=false,drag=null;
+const $=id=>document.getElementById(id);
+function applyUI(){document.documentElement.lang=ui;document.documentElement.dir=ui==="ar"?"rtl":"ltr";
+ document.querySelectorAll("[data-i]").forEach(e=>e.textContent=T[ui][e.dataset.i]);
+ document.querySelectorAll("[data-o]").forEach(e=>e.textContent=T[ui][e.dataset.o]);
+ $("lang").textContent=ui==="ar"?"English":"العربية";draw()}
+$("lang").onclick=()=>{ui=ui==="ar"?"en":"ar";applyUI()};
+function settings(){return{mode:$("rmode").value,pct:+$("pct").value||100,w:+$("w").value,h:+$("h").value,keep:$("keep").checked,maxw:+$("maxw").value||1080,bright:+$("bright").value,contrast:+$("contrast").value,gray:$("gray").checked,rot:$("rot").checked,wm:$("wmtext").value,pos:$("wmpos").value,wsize:+$("wmsize").value,wop:+$("wmop").value,fmt:$("fmt").value,q:+$("q").value/100}}
+function render(item,s,forCrop){
+ const im=item.el;let sx=0,sy=0,sw=im.naturalWidth,sh=im.naturalHeight;
+ if(item.crop&&!forCrop){sx=item.crop.x*sw;sy=item.crop.y*sh;const cw=item.crop.w*sw,ch=item.crop.h*sh;sw=cw;sh=ch}
+ let ow=sw,oh=sh;
+ if(!forCrop){
+  if(s.mode==="pct"){ow=sw*s.pct/100;oh=sh*s.pct/100}
+  else if(s.mode==="maxw"){if(sw>s.maxw){ow=s.maxw;oh=sh*s.maxw/sw}}
+  else if(s.mode==="px"){if(s.w&&s.h&&!s.keep){ow=s.w;oh=s.h}else if(s.w){ow=s.w;oh=sh*s.w/sw}else if(s.h){oh=s.h;ow=sw*s.h/sh}}
+ }
+ ow=Math.max(1,Math.round(ow));oh=Math.max(1,Math.round(oh));
+ const rot=s.rot&&!forCrop;const c=document.createElement("canvas");c.width=rot?oh:ow;c.height=rot?ow:oh;
+ const g=c.getContext("2d");
+ g.filter=`brightness(${s.bright}%) contrast(${s.contrast}%)${s.gray?" grayscale(1)":""}`;
+ if(s.fmt==="image/jpeg"&&!forCrop){g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height)}
+ g.save();if(rot){g.translate(c.width,0);g.rotate(Math.PI/2)}
+ g.drawImage(im,sx,sy,sw,sh,0,0,ow,oh);g.restore();g.filter="none";
+ if(s.wm&&!forCrop){const fs=Math.max(10,Math.round(Math.min(c.width,c.height)*s.wsize/100*2));g.font=`bold ${fs}px system-ui,Arial,sans-serif`;g.globalAlpha=s.wop/100;g.fillStyle="#fff";g.strokeStyle="rgba(0,0,0,.6)";g.lineWidth=Math.max(1,fs/12);g.textBaseline="middle";
+  const m=fs*.6,tw=g.measureText(s.wm).width;
+  const put=(x,y)=>{g.strokeText(s.wm,x,y);g.fillText(s.wm,x,y)};
+  if(s.pos==="tile"){g.save();g.translate(c.width/2,c.height/2);g.rotate(-Math.PI/6);for(let y=-c.height;y<c.height;y+=fs*3)for(let x=-c.width;x<c.width;x+=tw+fs*2)put(x,y);g.restore()}
+  else{g.textAlign="left";const x=s.pos.includes("l")?m:s.pos.includes("r")?c.width-tw-m:(c.width-tw)/2;const y=s.pos.includes("t")?fs:s.pos.includes("b")?c.height-fs:c.height/2;put(x,y)}
+  g.globalAlpha=1}
+ return c}
+function draw(){
+ $("edit").hidden=!imgs.length;if(cur<0||!imgs[cur])return;
+ const it=imgs[cur],s=settings(),v=$("view");
+ const c=render(it,s,cropMode);v.width=c.width;v.height=c.height;const g=v.getContext("2d");g.drawImage(c,0,0);
+ if(cropMode){const r=drag||it.crop;g.fillStyle="rgba(0,0,0,.45)";g.fillRect(0,0,v.width,v.height);
+  if(r){const x=r.x*v.width,y=r.y*v.height,w=r.w*v.width,h=r.h*v.height;g.drawImage(c,x,y,w,h,x,y,w,h);g.strokeStyle="#1f6feb";g.lineWidth=Math.max(2,v.width/300);g.strokeRect(x,y,w,h)}
+  $("info").textContent=T[ui].cropMode;return}
+ $("info").textContent=`${T[ui].orig2}: ${it.el.naturalWidth}×${it.el.naturalHeight} (${(it.size/1024).toFixed(0)} KB) | ${T[ui].size}: ${c.width}×${c.height}`;
+ clearTimeout(draw.t);draw.t=setTimeout(()=>c.toBlob(b=>{if(b&&!cropMode&&imgs[cur]===it)$("info").textContent+=` | ${T[ui].est}: ${(b.size/1024).toFixed(0)} KB`},s.fmt,s.q),200)}
+function renderList(){$("list").innerHTML="";imgs.forEach((it,i)=>{const d=document.createElement("div");d.className="th"+(i===cur?" on":"");d.innerHTML=`<img src="${it.url}"><div>${it.name.slice(0,12).replace(/</g,"")}</div>`;d.onclick=()=>{cur=i;cropMode=false;renderList();draw()};$("list").appendChild(d)})}
+async function add(files){for(const f of files){if(!f.type.startsWith("image/"))continue;const url=URL.createObjectURL(f);const el=new Image();await new Promise(r=>{el.onload=r;el.onerror=r;el.src=url});if(!el.naturalWidth)continue;imgs.push({name:f.name,url,el,size:f.size,crop:null})}if(cur<0&&imgs.length)cur=0;if(cur>=0&&$("w").value===""){$("w").value=imgs[cur].el.naturalWidth;$("h").value=imgs[cur].el.naturalHeight}renderList();draw()}
+$("pick").onclick=()=>$("file").click();$("file").onchange=e=>{add([...e.target.files]);e.target.value=""};
+const dz=$("drop");["dragenter","dragover"].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.add("over")}));["dragleave","drop"].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.remove("over")}));dz.addEventListener("drop",e=>add([...e.dataTransfer.files]));
+function vis(){const m=$("rmode").value;$("rpct").hidden=m!=="pct";$("rpx").hidden=m!=="px";$("rkeepw").hidden=m!=="px";$("rmax").hidden=m!=="maxw"}
+document.getElementById("ctl").addEventListener("input",e=>{
+ const id=e.target.id;if(id==="bright")$("bv").textContent=e.target.value;if(id==="contrast")$("cv").textContent=e.target.value;if(id==="wmop")$("ov").textContent=e.target.value;if(id==="q")$("qv").textContent=e.target.value;
+ if((id==="w"||id==="h")&&$("keep").checked&&cur>=0){const el=imgs[cur].el,r=el.naturalWidth/el.naturalHeight;if(id==="w")$("h").value=Math.round(e.target.value/r);else $("w").value=Math.round(e.target.value*r)}
+ vis();draw()});
+document.getElementById("ctl").addEventListener("change",()=>{vis();draw()});
+$("cropStart").onclick=()=>{if(cur<0)return;cropMode=true;draw()};
+$("cropReset").onclick=()=>{if(cur<0)return;imgs[cur].crop=null;cropMode=false;draw()};
+const v=$("view");
+function pt(e){const r=v.getBoundingClientRect();return{x:Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),y:Math.min(1,Math.max(0,(e.clientY-r.top)/r.height))}}
+v.addEventListener("pointerdown",e=>{if(!cropMode)return;v.setPointerCapture(e.pointerId);drag={sx:pt(e).x,sy:pt(e).y,x:0,y:0,w:0,h:0}});
+v.addEventListener("pointermove",e=>{if(!cropMode||!drag)return;const p=pt(e);let w=p.x-drag.sx,h=p.y-drag.sy;const ra=+$("ratio").value;
+ if(ra){const el=imgs[cur].el;const asp=el.naturalWidth/el.naturalHeight;h=Math.sign(h||1)*Math.abs(w)*asp/ra}
+ let x=w<0?drag.sx+w:drag.sx,y=h<0?drag.sy+h:drag.sy;const aw=Math.abs(w),ah=Math.abs(h);
+ if(y<0||y+ah>1||x<0||x+aw>1)return;drag.x=x;drag.y=y;drag.w=aw;drag.h=ah;draw()});
+v.addEventListener("pointerup",()=>{if(!cropMode||!drag)return;if(drag.w>.02&&drag.h>.02){imgs[cur].crop={x:drag.x,y:drag.y,w:drag.w,h:drag.h}}drag=null;cropMode=false;draw()});
+function toBlob(c,s){return new Promise(r=>c.toBlob(r,s.fmt,s.q))}
+const ext={"image/jpeg":"jpg","image/png":"png","image/webp":"webp"};
+function dl(b,n){const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=n;document.body.appendChild(a);a.click();a.remove()}
+const base=n=>n.replace(/\.[^.]+$/,"");
+$("dlOne").onclick=async()=>{if(cur<0)return;const s=settings(),b=await toBlob(render(imgs[cur],s),s);dl(b,base(imgs[cur].name)+"-edited."+ext[s.fmt])};
+$("rmOne").onclick=()=>{if(cur<0)return;imgs.splice(cur,1);cur=imgs.length?0:-1;renderList();draw()};
+const crcT=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function crc32(b){let c=~0;for(let i=0;i<b.length;i++)c=crcT[(c^b[i])&255]^(c>>>8);return(~c)>>>0}
+function zip(files){const enc=new TextEncoder(),parts=[],cen=[];let off=0;
+ for(const f of files){const nm=enc.encode(f.name),crc=crc32(f.data),sz=f.data.length;const h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint32(14,crc,true);h.setUint32(18,sz,true);h.setUint32(22,sz,true);h.setUint16(26,nm.length,true);parts.push(new Uint8Array(h.buffer),nm,f.data);
+  const c=new DataView(new ArrayBuffer(46));c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint32(16,crc,true);c.setUint32(20,sz,true);c.setUint32(24,sz,true);c.setUint16(28,nm.length,true);c.setUint32(42,off,true);cen.push(new Uint8Array(c.buffer),nm);off+=30+nm.length+sz}
+ let cs=0;cen.forEach(x=>cs+=x.length);const e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);return new Blob([...parts,...cen,new Uint8Array(e.buffer)],{type:"application/zip"})}
+async function all(){const s=settings(),files=[],used={};for(const it of imgs){const b=await toBlob(render(it,s),s);let n=base(it.name)+"-edited."+ext[s.fmt];if(used[n]){n=base(it.name)+"-edited-"+(used[n]++)+"."+ext[s.fmt]}else used[n]=1;files.push({name:n,data:new Uint8Array(await b.arrayBuffer())})}return zip(files)}
+$("dlAll").onclick=async()=>{if(!imgs.length)return;$("info").textContent=T[ui].working;dl(await all(),"images-edited.zip");draw()};
+window.__t={get imgs(){return imgs},add,render,settings,all,select(i){cur=i;draw()}};
+vis();applyUI();
+</script>
+</body>
+</html>

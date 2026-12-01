@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Expense Tracker | متتبع المصروفات</title>
+<style>*{box-sizing:border-box}
+:root{--ac:#1f6feb;--bd:#dde1e6;--mut:#667}
+body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;background:#f1f3f6;color:#1b1f24;font-size:15px}
+header{background:#fff;border-bottom:1px solid var(--bd);padding:10px 16px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;position:sticky;top:0;z-index:5}
+header h1{font-size:18px;margin:0;flex:1;min-width:140px}
+.btn{font:inherit;border:1px solid #c5ccd4;background:#fff;border-radius:8px;padding:7px 12px;cursor:pointer;color:inherit}
+.btn.primary{background:var(--ac);border-color:var(--ac);color:#fff}
+.btn.danger{color:#b42318;border-color:#e4b1ac}
+.btn.s{padding:3px 8px;font-size:13px}
+.btn:disabled{opacity:.45}
+nav.tabs{display:flex;gap:6px;overflow-x:auto;padding:10px 16px 0;max-width:1200px;margin:auto}
+nav.tabs button{font:inherit;border:0;background:#e3e7ec;padding:8px 14px;border-radius:8px 8px 0 0;cursor:pointer;white-space:nowrap}
+nav.tabs button.on{background:#fff;font-weight:600;box-shadow:0 -2px 0 var(--ac) inset}
+main{max-width:1200px;margin:auto;padding:0 16px 40px}
+.panel{background:#fff;border:1px solid var(--bd);border-radius:0 12px 12px 12px;padding:14px;min-height:300px}
+.card{background:#fff;border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:12px}
+.grid{display:grid;gap:12px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.stat{background:#f6f8fa;border:1px solid var(--bd);border-radius:10px;padding:10px 12px}
+.stat .l{font-size:12px;color:var(--mut)}.stat .v{font-size:20px;font-weight:700;margin-top:2px}
+.pos{color:#117a3d}.neg{color:#b42318}.warn{color:#b26a00}
+label{display:block;font-size:12px;color:#555;margin:8px 0 3px}
+input,select,textarea{font:inherit;width:100%;padding:7px 8px;border:1px solid #c5ccd4;border-radius:8px;background:#fff;color:inherit}
+input[type=checkbox],input[type=radio]{width:auto}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}
+.row>*{flex:1;min-width:110px}
+.row>.btn{flex:0 0 auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:7px 8px;border-bottom:1px solid #edf0f3;text-align:start;vertical-align:top}
+th{font-size:12px;color:var(--mut);font-weight:600}
+.tw{overflow-x:auto}
+h2{font-size:16px;margin:0 0 10px}h3{font-size:14px;margin:14px 0 8px}
+.bar{height:10px;background:#e8ebef;border-radius:6px;overflow:hidden}.bar>i{display:block;height:100%;background:var(--ac)}
+.bar.over>i{background:#d92d20}.bar.near>i{background:#f79009}
+.muted{color:var(--mut);font-size:13px}
+.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:8px 14px;border-radius:8px;opacity:0;transition:.3s;pointer-events:none;z-index:50}
+.toast.on{opacity:1}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;background:#e8f0fe;color:#1a56c4}
+dialog{border:1px solid var(--bd);border-radius:12px;max-width:520px;width:92%;padding:16px}
+dialog::backdrop{background:rgba(0,0,0,.4)}
+@media print{header,nav.tabs,.noprint{display:none!important}body{background:#fff}.panel{border:0}}
+</style></head><body>
+<header><h1 id="ttl"></h1><span id="hdr"></span><button class="btn" id="langb"></button></header>
+<nav class="tabs" id="tabs"></nav><main><div class="panel" id="view"></div></main>
+<script>
+const APP="expenses";
+const DICT={en:{title:"Expense Tracker",dash:"Dashboard",tx:"Transactions",cats:"Categories & limits",goals:"Savings goals",data:"Data & reports",income:"Income",expense:"Expense",balance:"Balance",saved:"Saved this month",month:"Month",add:"Add",amount:"Amount",type:"Type",cat:"Category",date:"Date",note:"Note",del:"Delete",edit:"Edit",save:"Save",cancel:"Cancel",limit:"Monthly limit",none:"Nothing yet",spent:"Spent",over:"Over limit!",near:"Close to limit",byCat:"Spending by category",last6:"Last 6 months",newcat:"New category name",goalName:"Goal name",target:"Target",current:"Saved so far",addMoney:"Add money",remaining:"Remaining",done:"Reached!",currency:"Currency",exportCsv:"Export transactions (CSV, opens in Excel)",importCsv:"Import transactions (CSV)",backup:"Backup (JSON)",restore:"Restore backup",report:"Monthly report",print:"Print / Save as PDF",imported:"Imported",badfile:"Could not read the file",pin:"PIN lock (optional)",setpin:"Set PIN",clearpin:"Remove PIN",pinprompt:"Enter PIN",wrongpin:"Wrong PIN",pinset:"PIN set",pinhint:"A PIN hides the app on this device. It does not encrypt the stored data.",all:"All",catsHint:"Rename, delete or set a monthly limit (0 = none).",rows:"rows imported",csvHint:"CSV columns: date, type (income/expense), category, amount, note",confirm:"Delete?",expTot:"Total expenses",incTot:"Total income",net:"Net",ratio:"Saved",avg:"Average per day",top:"Top category"},
+ar:{title:"متتبع المصروفات",dash:"الرئيسية",tx:"المعاملات",cats:"الفئات والحدود",goals:"أهداف الادخار",data:"البيانات والتقارير",income:"دخل",expense:"مصروف",balance:"الرصيد",saved:"المدخر هذا الشهر",month:"الشهر",add:"إضافة",amount:"المبلغ",type:"النوع",cat:"الفئة",date:"التاريخ",note:"ملاحظة",del:"حذف",edit:"تعديل",save:"حفظ",cancel:"إلغاء",limit:"الحد الشهري",none:"لا يوجد شيء بعد",spent:"المصروف",over:"تجاوزتِ الحد!",near:"قريب من الحد",byCat:"المصروف حسب الفئة",last6:"آخر 6 شهور",newcat:"اسم فئة جديدة",goalName:"اسم الهدف",target:"المستهدف",current:"المدخر حتى الآن",addMoney:"أضيفي مبلغ",remaining:"المتبقي",done:"تم الوصول!",currency:"العملة",exportCsv:"تصدير المعاملات (CSV يفتح في إكسل)",importCsv:"استيراد معاملات (CSV)",backup:"نسخة احتياطية (JSON)",restore:"استرجاع نسخة",report:"التقرير الشهري",print:"طباعة / حفظ PDF",imported:"تم الاستيراد",badfile:"تعذر قراءة الملف",pin:"قفل برقم سري (اختياري)",setpin:"تعيين رقم سري",clearpin:"إزالة الرقم السري",pinprompt:"اكتبي الرقم السري",wrongpin:"رقم خطأ",pinset:"تم تعيين الرقم",pinhint:"الرقم السري يخفي التطبيق على هذا الجهاز ولا يشفر البيانات المخزنة.",all:"الكل",catsHint:"غيري الاسم أو احذفي أو حددي حد شهري (0 = بدون).",rows:"صف تم استيراده",csvHint:"أعمدة CSV: التاريخ، النوع (income/expense)، الفئة، المبلغ، الملاحظة",confirm:"حذف؟",expTot:"إجمالي المصروفات",incTot:"إجمالي الدخل",net:"الصافي",ratio:"المدخر",avg:"المتوسط اليومي",top:"أعلى فئة"}};
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const num=v=>{v=parseFloat(String(v).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(",","."));return isFinite(v)?v:0};
+let ui=(()=>{try{return localStorage.getItem(APP+".ui")||"en"}catch(e){return"en"}})();
+let DB;
+function loadDB(def){try{DB=Object.assign({},def,JSON.parse(localStorage.getItem(APP+".db")||"{}"))}catch(e){DB=JSON.parse(JSON.stringify(def))}}
+function saveDB(){try{localStorage.setItem(APP+".db",JSON.stringify(DB))}catch(e){toast("Storage full / blocked")}}
+function t(k){return(DICT[ui]&&DICT[ui][k])??DICT.en[k]??k}
+function toast(m){let e=$("toast");if(!e){e=document.createElement("div");e.id="toast";e.className="toast";document.body.appendChild(e)}e.textContent=m;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),2500)}
+function dlBlob(blob,name){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove()}
+function csvCell(v){v=String(v??"");return/[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
+function toCSV(rows){return"\ufeff"+rows.map(r=>r.map(csvCell).join(",")).join("\r\n")}
+function parseCSV(text){text=text.replace(/^\ufeff/,"");const rows=[];let row=[],cell="",q=false;
+ const sep=(text.split("\n")[0].match(/;/g)||[]).length>(text.split("\n")[0].match(/,/g)||[]).length?";":",";
+ for(let i=0;i<text.length;i++){const c=text[i];
+  if(q){if(c=='"'){if(text[i+1]=='"'){cell+='"';i++}else q=false}else cell+=c}
+  else if(c=='"')q=true;else if(c===sep){row.push(cell);cell=""}
+  else if(c=="\n"||c=="\r"){if(c=="\r"&&text[i+1]=="\n")i++;row.push(cell);if(row.some(x=>x!==""))rows.push(row);row=[];cell=""}
+  else cell+=c}
+ if(cell!==""||row.length){row.push(cell);if(row.some(x=>x!==""))rows.push(row)}return rows}
+function pickFile(accept,cb){const i=document.createElement("input");i.type="file";i.accept=accept;i.onchange=()=>{const f=i.files[0];if(!f)return;const r=new FileReader();r.onload=()=>cb(r.result,f);r.readAsText(f)};i.click()}
+function exportJSON(name){dlBlob(new Blob([JSON.stringify(DB,null,1)],{type:"application/json"}),name)}
+function importJSON(){pickFile(".json",txt=>{try{const o=JSON.parse(txt);if(typeof o!=="object"||!o)throw 0;DB=Object.assign({},DB,o);saveDB();render();toast(t("imported"))}catch(e){toast(t("badfile"))}})}
+function setUI(l){ui=l;try{localStorage.setItem(APP+".ui",ui)}catch(e){}document.documentElement.lang=ui;document.documentElement.dir=ui==="ar"?"rtl":"ltr";render()}
+function money(v,cur){const c=cur||(DB&&DB.currency)||"";return(Math.round(v*100)/100).toLocaleString("en-US",{minimumFractionDigits:0,maximumFractionDigits:2})+(c?" "+c:"")}
+const COLORS=["#1f6feb","#d92d20","#12b76a","#f79009","#7a5af8","#06aed4","#e31b54","#667085","#ee46bc","#4ca30d"];
+function pie(canvas,items){const c=canvas,g=c.getContext("2d"),W=c.width=c.clientWidth*2||600,H=c.height=320;g.clearRect(0,0,W,H);const tot=items.reduce((a,b)=>a+b.v,0);
+ if(!tot){g.fillStyle="#999";g.font="26px sans-serif";g.textAlign="center";g.fillText("—",W/2,H/2);return}
+ let a=-Math.PI/2;const r=Math.min(H/2-10,W/4);const cx=r+10,cy=H/2;
+ items.forEach((it,i)=>{const d=it.v/tot*Math.PI*2;g.beginPath();g.moveTo(cx,cy);g.arc(cx,cy,r,a,a+d);g.fillStyle=COLORS[i%COLORS.length];g.fill();a+=d});
+ g.font="24px sans-serif";g.textAlign="left";items.slice(0,9).forEach((it,i)=>{const y=30+i*32;g.fillStyle=COLORS[i%COLORS.length];g.fillRect(cx*2+20,y-16,20,20);g.fillStyle="#222";g.fillText(it.l.slice(0,16)+" "+Math.round(it.v/tot*100)+"%",cx*2+50,y)})}
+function bars(canvas,labels,series){const c=canvas,g=c.getContext("2d"),W=c.width=c.clientWidth*2||600,H=c.height=320;g.clearRect(0,0,W,H);
+ const mx=Math.max(1,...series.flatMap(s=>s.d));const n=labels.length,gw=(W-60)/n;
+ g.font="22px sans-serif";g.textAlign="center";
+ labels.forEach((l,i)=>{g.fillStyle="#555";g.fillText(l,60+gw*i+gw/2,H-6);series.forEach((s,k)=>{const bw=gw/(series.length+1),h=(H-50)*s.d[i]/mx;g.fillStyle=s.c;g.fillRect(60+gw*i+bw/2+k*bw,H-30-h,bw*.9,h)})});
+ g.fillStyle="#888";g.textAlign="right";g.fillText(Math.round(mx),52,26)}
+
+
+const DEF={currency:"EGP",cats:[{id:"c1",n:"Food",lim:0},{id:"c2",n:"Transport",lim:0},{id:"c3",n:"Bills",lim:0},{id:"c4",n:"Shopping",lim:0},{id:"c5",n:"Health",lim:0},{id:"c6",n:"Other",lim:0}],tx:[],goals:[],pin:""};
+loadDB(DEF);
+let tab="dash",month=today().slice(0,7),unlocked=!DB.pin,editId=null;
+const TABS=["dash","tx","cats","goals","data"];
+async function sha(s){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("exp|"+s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+const catName=id=>(DB.cats.find(c=>c.id===id)||{n:"?"}).n;
+const inMonth=m=>DB.tx.filter(x=>x.d.slice(0,7)===m);
+const sum=(l,ty)=>l.filter(x=>x.ty===ty).reduce((a,b)=>a+b.a,0);
+function stats(m){const l=inMonth(m);return{inc:sum(l,"income"),exp:sum(l,"expense"),l}}
+function monthsBack(n){const r=[];let [y,mo]=month.split("-").map(Number);for(let i=0;i<n;i++){r.unshift(y+"-"+String(mo).padStart(2,"0"));mo--;if(!mo){mo=12;y--}}return r}
+function render(){
+ $("ttl").textContent=t("title");$("langb").textContent=ui==="ar"?"English":"العربية";$("langb").onclick=()=>setUI(ui==="ar"?"en":"ar");
+ if(!unlocked){$("tabs").innerHTML="";$("view").innerHTML=`<h2>${t("pinprompt")}</h2><div class="row"><input type="password" id="pinin" inputmode="numeric"><button class="btn primary" id="pinok">OK</button></div><div class="muted" id="pinmsg"></div>`;
+  $("pinok").onclick=async()=>{if(await sha($("pinin").value)===DB.pin){unlocked=true;render()}else $("pinmsg").textContent=t("wrongpin")};return}
+ $("tabs").innerHTML=TABS.map(k=>`<button class="${k===tab?"on":""}" data-t="${k}">${t(k)}</button>`).join("");
+ $("tabs").onclick=e=>{const b=e.target.closest("[data-t]");if(b){tab=b.dataset.t;editId=null;render()}};
+ const v=$("view");v.innerHTML=({dash,tx,cats,goals,data}[tab])();if(after[tab])after[tab]();
+}
+const after={};
+const monthPick=()=>`<div class="row noprint" style="margin-bottom:10px;max-width:260px"><div><label>${t("month")}</label><input type="month" id="mp" value="${month}"></div></div>`;
+function bindMonth(){const e=$("mp");if(e)e.onchange=()=>{month=e.value||month;render()}}
+function dash(){const s=stats(month);const net=s.inc-s.exp;
+ const byc={};s.l.filter(x=>x.ty==="expense").forEach(x=>byc[x.c]=(byc[x.c]||0)+x.a);
+ const lim=DB.cats.filter(c=>c.lim>0).map(c=>{const sp=byc[c.id]||0,p=sp/c.lim*100;return`<div style="margin:8px 0"><div class="row" style="justify-content:space-between"><span>${esc(c.n)}</span><span class="${p>100?"neg":p>=80?"warn":""}">${money(sp)} / ${money(c.lim)} ${p>100?"· "+t("over"):p>=80?"· "+t("near"):""}</span></div><div class="bar ${p>100?"over":p>=80?"near":""}"><i style="width:${Math.min(100,p)}%"></i></div></div>`}).join("");
+ setTimeout(()=>{pie($("pc"),Object.entries(byc).sort((a,b)=>b[1]-a[1]).map(([k,v])=>({l:catName(k),v})));const ms=monthsBack(6);bars($("bc"),ms.map(m=>m.slice(2)),[{d:ms.map(m=>stats(m).inc),c:"#12b76a"},{d:ms.map(m=>stats(m).exp),c:"#d92d20"}])},0);
+ return monthPick()+`<div class="grid g4"><div class="stat"><div class="l">${t("income")}</div><div class="v pos">${money(s.inc)}</div></div><div class="stat"><div class="l">${t("expense")}</div><div class="v neg">${money(s.exp)}</div></div><div class="stat"><div class="l">${t("balance")}</div><div class="v ${net<0?"neg":"pos"}">${money(net)}</div></div><div class="stat"><div class="l">${t("saved")}</div><div class="v">${s.inc?Math.round(Math.max(0,net)/s.inc*100):0}%</div></div></div>
+ <div class="grid g2" style="margin-top:14px"><div class="card"><h3>${t("byCat")}</h3><canvas id="pc" style="width:100%;height:160px"></canvas></div><div class="card"><h3>${t("last6")}</h3><canvas id="bc" style="width:100%;height:160px"></canvas></div></div>
+ ${lim?`<div class="card"><h3>${t("limit")}</h3>${lim}</div>`:""}`}
+after.dash=bindMonth;
+function txForm(x){x=x||{ty:"expense",d:today(),a:"",c:DB.cats[0]&&DB.cats[0].id,note:""};
+ return`<div class="card noprint"><div class="row"><div><label>${t("type")}</label><select id="f_ty"><option value="expense" ${x.ty==="expense"?"selected":""}>${t("expense")}</option><option value="income" ${x.ty==="income"?"selected":""}>${t("income")}</option></select></div>
+ <div><label>${t("amount")}</label><input id="f_a" type="number" step="0.01" min="0" value="${x.a}"></div>
+ <div><label>${t("cat")}</label><select id="f_c">${DB.cats.map(c=>`<option value="${c.id}" ${c.id===x.c?"selected":""}>${esc(c.n)}</option>`).join("")}</select></div>
+ <div><label>${t("date")}</label><input id="f_d" type="date" value="${x.d}"></div>
+ <div style="flex:2"><label>${t("note")}</label><input id="f_n" value="${esc(x.note)}"></div>
+ <button class="btn primary" id="f_ok">${editId?t("save"):t("add")}</button>${editId?`<button class="btn" id="f_cx">${t("cancel")}</button>`:""}</div></div>`}
+function tx(){const l=inMonth(month).sort((a,b)=>b.d.localeCompare(a.d));
+ return monthPick()+txForm(editId&&DB.tx.find(x=>x.id===editId))+(l.length?`<div class="tw"><table><tr><th>${t("date")}</th><th>${t("cat")}</th><th>${t("note")}</th><th>${t("amount")}</th><th class="noprint"></th></tr>${l.map(x=>`<tr><td>${x.d}</td><td>${esc(catName(x.c))}</td><td>${esc(x.note)}</td><td class="${x.ty==="income"?"pos":"neg"}">${x.ty==="income"?"+":"-"}${money(x.a)}</td><td class="noprint" style="white-space:nowrap"><button class="btn s" data-e="${x.id}">${t("edit")}</button> <button class="btn s danger" data-x="${x.id}">${t("del")}</button></td></tr>`).join("")}</table></div>`:`<p class="muted">${t("none")}</p>`)}
+after.tx=()=>{bindMonth();
+ $("f_ok").onclick=()=>{const a=num($("f_a").value);if(a<=0){$("f_a").focus();return}const o={id:editId||uid(),ty:$("f_ty").value,a,c:$("f_c").value,d:$("f_d").value||today(),note:$("f_n").value.trim()};
+  if(editId){DB.tx=DB.tx.map(x=>x.id===editId?o:x);editId=null}else DB.tx.push(o);saveDB();if(o.d.slice(0,7)!==month)month=o.d.slice(0,7);render()};
+ if($("f_cx"))$("f_cx").onclick=()=>{editId=null;render()};
+ document.querySelectorAll("[data-e]").forEach(b=>b.onclick=()=>{editId=b.dataset.e;render()});
+ document.querySelectorAll("[data-x]").forEach(b=>b.onclick=()=>{if(confirm(t("confirm"))){DB.tx=DB.tx.filter(x=>x.id!==b.dataset.x);saveDB();render()}})};
+function cats(){return`<p class="muted">${t("catsHint")}</p>`+DB.cats.map(c=>`<div class="row" style="margin:6px 0" data-c="${c.id}"><div style="flex:2"><input data-f="n" value="${esc(c.n)}"></div><div><input data-f="lim" type="number" min="0" value="${c.lim}" placeholder="${t("limit")}"></div><button class="btn s danger" data-d="${c.id}">${t("del")}</button></div>`).join("")+`<div class="row" style="margin-top:12px"><div style="flex:2"><input id="nc" placeholder="${t("newcat")}"></div><button class="btn primary" id="addc">${t("add")}</button></div>`}
+after.cats=()=>{document.querySelectorAll("[data-c] input").forEach(i=>i.onchange=()=>{const c=DB.cats.find(x=>x.id===i.closest("[data-c]").dataset.c);if(i.dataset.f==="n")c.n=i.value.trim()||c.n;else c.lim=Math.max(0,num(i.value));saveDB()});
+ document.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{const id=b.dataset.d;if(DB.tx.some(x=>x.c===id)){toast("Category has transactions");return}if(confirm(t("confirm"))){DB.cats=DB.cats.filter(c=>c.id!==id);saveDB();render()}});
+ $("addc").onclick=()=>{const n=$("nc").value.trim();if(!n)return;DB.cats.push({id:uid(),n,lim:0});saveDB();render()}};
+function goals(){return (DB.goals.map(g=>{const p=g.t>0?g.s/g.t*100:0;return`<div class="card" data-g="${g.id}"><div class="row" style="justify-content:space-between"><b>${esc(g.n)}</b><span>${money(g.s)} / ${money(g.t)} ${p>=100?"✓ "+t("done"):""}</span></div><div class="bar" style="margin:8px 0"><i style="width:${Math.min(100,p)}%"></i></div><div class="muted">${t("remaining")}: ${money(Math.max(0,g.t-g.s))} · ${Math.round(p)}%</div><div class="row noprint" style="margin-top:8px"><div><input type="number" step="0.01" data-a placeholder="${t("amount")}"></div><button class="btn s" data-add>${t("addMoney")}</button><button class="btn s danger" data-del>${t("del")}</button></div></div>`}).join("")||`<p class="muted">${t("none")}</p>`)+`<div class="card noprint"><div class="row"><div style="flex:2"><label>${t("goalName")}</label><input id="gn"></div><div><label>${t("target")}</label><input id="gt" type="number" min="0"></div><div><label>${t("current")}</label><input id="gs" type="number" min="0" value="0"></div><button class="btn primary" id="gadd">${t("add")}</button></div></div>`}
+after.goals=()=>{$("gadd").onclick=()=>{const n=$("gn").value.trim(),tg=num($("gt").value);if(!n||tg<=0)return;DB.goals.push({id:uid(),n,t:tg,s:num($("gs").value)});saveDB();render()};
+ document.querySelectorAll("[data-g]").forEach(el=>{const g=DB.goals.find(x=>x.id===el.dataset.g);el.querySelector("[data-add]").onclick=()=>{const a=num(el.querySelector("[data-a]").value);if(!a)return;g.s=Math.max(0,g.s+a);saveDB();render()};el.querySelector("[data-del]").onclick=()=>{if(confirm(t("confirm"))){DB.goals=DB.goals.filter(x=>x!==g);saveDB();render()}}})};
+function data(){const s=stats(month);const byc={};s.l.filter(x=>x.ty==="expense").forEach(x=>byc[x.c]=(byc[x.c]||0)+x.a);const top=Object.entries(byc).sort((a,b)=>b[1]-a[1])[0];const days=new Date(+month.slice(0,4),+month.slice(5),0).getDate();
+ return monthPick()+`<div class="card"><h2>${t("report")} ${month}</h2><table><tr><td>${t("incTot")}</td><td class="pos">${money(s.inc)}</td></tr><tr><td>${t("expTot")}</td><td class="neg">${money(s.exp)}</td></tr><tr><td>${t("net")}</td><td>${money(s.inc-s.exp)}</td></tr><tr><td>${t("avg")}</td><td>${money(s.exp/days)}</td></tr><tr><td>${t("top")}</td><td>${top?esc(catName(top[0]))+" ("+money(top[1])+")":"-"}</td></tr></table>
+ <h3>${t("byCat")}</h3><table>${Object.entries(byc).sort((a,b)=>b[1]-a[1]).map(([k,v])=>{const c=DB.cats.find(x=>x.id===k)||{lim:0};return`<tr><td>${esc(catName(k))}</td><td>${money(v)}</td><td class="muted">${c.lim?money(c.lim):""}</td></tr>`}).join("")}</table>
+ <button class="btn noprint" id="pr" style="margin-top:10px">${t("print")}</button></div>
+ <div class="card noprint"><div class="row"><div><label>${t("currency")}</label><input id="cur" value="${esc(DB.currency)}"></div></div><div class="row" style="margin-top:10px"><button class="btn" id="xc">${t("exportCsv")}</button><button class="btn" id="ic">${t("importCsv")}</button></div><div class="muted" style="margin-top:6px">${t("csvHint")}</div>
+ <div class="row" style="margin-top:10px"><button class="btn" id="bk">${t("backup")}</button><button class="btn" id="rs">${t("restore")}</button></div></div>
+ <div class="card noprint"><h3>${t("pin")}</h3><div class="row"><div><input id="pin" type="password" inputmode="numeric" maxlength="12"></div><button class="btn" id="sp">${t("setpin")}</button>${DB.pin?`<button class="btn danger" id="cp">${t("clearpin")}</button>`:""}</div><div class="muted" style="margin-top:6px">${t("pinhint")}</div></div>`}
+after.data=()=>{bindMonth();$("pr").onclick=()=>window.print();$("cur").onchange=e=>{DB.currency=e.target.value.trim();saveDB()};
+ $("xc").onclick=()=>dlBlob(new Blob([toCSV([["date","type","category","amount","note"],...DB.tx.sort((a,b)=>a.d.localeCompare(b.d)).map(x=>[x.d,x.ty,catName(x.c),x.a,x.note])])],{type:"text/csv"}),"transactions.csv");
+ $("ic").onclick=()=>pickFile(".csv,text/csv",txt=>{const r=parseCSV(txt);let n=0;r.forEach((row,i)=>{if(i===0&&isNaN(Date.parse(row[0])))return;const d=row[0].slice(0,10),ty=/inc/i.test(row[1])?"income":"expense",a=Math.abs(num(row[3]));if(!a||!/^\d{4}-\d{2}-\d{2}$/.test(d))return;let c=DB.cats.find(x=>x.n.toLowerCase()===String(row[2]).trim().toLowerCase());if(!c){c={id:uid(),n:String(row[2]).trim()||"Other",lim:0};DB.cats.push(c)}DB.tx.push({id:uid(),ty,a,c:c.id,d,note:row[4]||""});n++});saveDB();render();toast(n+" "+t("rows"))});
+ $("bk").onclick=()=>exportJSON("expenses-backup.json");$("rs").onclick=importJSON;
+ $("sp").onclick=async()=>{const p=$("pin").value;if(p.length<3){toast("≥3");return}DB.pin=await sha(p);saveDB();toast(t("pinset"));render()};
+ if($("cp"))$("cp").onclick=()=>{DB.pin="";saveDB();render()}};
+window.__T={get DB(){return DB},render,setTab(x){tab=x;render()},setMonth(m){month=m;render()}};
+document.documentElement.lang=ui;document.documentElement.dir=ui==="ar"?"rtl":"ltr";render();
+
+</script></body></html>
